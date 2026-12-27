@@ -397,6 +397,12 @@ const gorillaApi = {
     ipcRenderer.invoke('mod-scanner:disable-staged-mod', id),
   removeStagedMod: (id: string): Promise<{ ok: boolean; message: string; staged: unknown[] }> =>
     ipcRenderer.invoke('mod-scanner:remove-staged-mod', id),
+  startTestSnapshot: (): Promise<{ ok: boolean; message: string; data?: { snapshotPath?: string } }> =>
+    ipcRenderer.invoke('mod-scanner:start-test-snapshot'),
+  checkLastLaunchResult: (cleanExitConfirmed?: boolean): Promise<unknown> =>
+    ipcRenderer.invoke('mod-scanner:check-last-launch', cleanExitConfirmed),
+  bisectDisableMods: (ids: string[]): Promise<{ ok: boolean; message: string; staged: unknown[] }> =>
+    ipcRenderer.invoke('mod-scanner:bisect-disable-mods', ids),
 };
 
 contextBridge.exposeInMainWorld('gorilla', gorillaApi);

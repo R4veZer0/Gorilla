@@ -137,6 +137,8 @@ export async function stripAndStageMod(
   const assetsDir = path.join(stagedDir, 'assets');
   const quarantineDir = path.join(stagedDir, '_quarantined');
   const sidecarsDir = path.join(stagedDir, '_sidecars');
+  const unmappedDir = path.join(stagedDir, '_unmapped');
+  const hasUnmappedLoose = report.findings.some((f) => f.code === 'UNMAPPED_LOOSE_ASSETS');
   const tempExtract = path.join(os.tmpdir(), `gorilla-stage-${Date.now()}`);
 
   const quarantinedFiles: string[] = [];
@@ -186,6 +188,10 @@ export async function stripAndStageMod(
           quarantinedFiles.push(rel);
         } else if (bucket === 'sidecar') {
           const dst = path.join(sidecarsDir, rel);
+          fs.mkdirSync(path.dirname(dst), { recursive: true });
+          fs.copyFileSync(full, dst);
+        } else if (hasUnmappedLoose && !/\.cak$/i.test(rel)) {
+          const dst = path.join(unmappedDir, rel);
           fs.mkdirSync(path.dirname(dst), { recursive: true });
           fs.copyFileSync(full, dst);
         } else {
@@ -286,6 +292,14 @@ export function enableStagedMod(id: string, gameDir: string | null): ActionResul
     }
     fs.copyFileSync(src, dst);
     deployedFiles.push(dst);
+  }
+
+  if (deployedFiles.length === 0) {
+    return {
+      ok: false,
+      message:
+        'No mountable .cak files in assets\\ (unmapped loose files are held in _unmapped\\ and require path mapping + .cak baking first).',
+    };
   }
 
   fs.writeFileSync(

@@ -106,8 +106,8 @@ const RECOGNIZED_ROOTS = new Set([
   'sdb',
 ]);
 
-const MOUNTABLE_ASSET_EXT = /\.(cak|bk2|bik|dds|wem|pck|mcd|jmtl|tdb|jsfb|adefs|sdb|hkt|mskinfo)$/i;
-const SAFE_ISOLATED_EXT = /\.(bk2|bik|dds|wem|pck|mcd|jmtl|tdb|hkt|mskinfo)$/i;
+const MOUNTABLE_ASSET_EXT = /\.(cak|bk2|bik|dds|wem|pck|mcd|mtls|hkt|hpl|ycl|jmtl|tdb|jsfb|adefs|sdb|mskinfo)$/i;
+const SAFE_ISOLATED_EXT = /\.(bk2|bik|dds|wem|pck|mcd|mtls|hkt|hpl|ycl|jmtl|tdb|mskinfo)$/i;
 const FOREIGN_EXEC_EXT = /\.(dll|exe|bat|cmd|ps1|asi|ftrib|dlp)$/i;
 const RAW_MEDIA_EXT = /\.(png|jpe?g|webp|bmp|tga|mp3|wav|flac|ogg|mp4|mkv|mov|avi|webm)$/i;
 const SHARED_TABLE_EXT = /\.(jsfb|adefs)$/i;
@@ -717,6 +717,38 @@ export function classifyModEntries(opts: ClassifyOptions): ModScanReport {
   if (hasErrors) {
     return makeReport('incompatible', detectedRoot, totalFiles, totalBytes);
   }
+
+  // Detect unmapped loose assets (no .cak container and no recognized game-relative root)
+  if (cakFiles.length === 0 && !detectedRoot && mountableAssets.length > 0) {
+    findings.push({
+      severity: 'warning',
+      code: 'UNMAPPED_LOOSE_ASSETS',
+      message: `Archive holds ${mountableAssets.length} loose source asset(s) without a game-relative root path or .cak container.`,
+      affectedPaths: mountableAssets.slice(0, 12),
+      suggestedAction:
+        'Map to target WWE 2K26 virtual paths and bake into a .cak archive before mounting in mods\\.',
+    });
+
+    // Pure informational slot-ID cue detection
+    const slotCues = new Set<string>();
+    for (const p of mountableAssets) {
+      const beltM = p.match(/Belt_(\d+)_/i);
+      if (beltM) slotCues.add(`possible belt slot ${beltM[1]}`);
+      const charM = p.match(/(?:^|\/)(\d{2,5})_Alt_Attire/i);
+      if (charM) slotCues.add(`possible character/attire slot ${charM[1]}`);
+    }
+    if (slotCues.size > 0) {
+      findings.push({
+        severity: 'info',
+        code: 'LOOSE_SLOT_CUE',
+        message: `Detected filename slot cue(s): ${Array.from(slotCues).join(', ')} (informational only; verify exact virtual mount path).`,
+        affectedPaths: [],
+        suggestedAction: 'Confirm slot IDs before baking.',
+      });
+    }
+    return makeReport('fixable', detectedRoot, totalFiles, totalBytes);
+  }
+
   if (hasWarnings) {
     return makeReport('fixable', detectedRoot, totalFiles, totalBytes);
   }

@@ -14,7 +14,12 @@ import {
   Trash2,
   XCircle,
 } from 'lucide-react';
-import { ModScanReport, StagedModManifest, StockIndexStatus } from '../types/gorilla';
+import {
+  ModScanReport,
+  RuntimeVerificationResult,
+  StagedModManifest,
+  StockIndexStatus,
+} from '../types/gorilla';
 
 function formatBytes(bytes: number): string {
   if (!bytes || bytes <= 0) return '0 B';
@@ -33,6 +38,10 @@ export const ModCompatibilityScannerCard: React.FC = () => {
   const [statusMsg, setStatusMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [stockIndex, setStockIndex] = useState<StockIndexStatus | null>(null);
   const [stagedMods, setStagedMods] = useState<StagedModManifest[]>([]);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [cleanExitConfirmed, setCleanExitConfirmed] = useState(true);
+  const [runtimeResult, setRuntimeResult] = useState<RuntimeVerificationResult | null>(null);
+  const [evidenceOpen, setEvidenceOpen] = useState(true);
 
   useEffect(() => {
     window.gorilla
@@ -143,6 +152,52 @@ export const ModCompatibilityScannerCard: React.FC = () => {
       setStatusMsg({ ok: false, text: `Remove failed: ${(err as Error).message}` });
     } finally {
       setStagingBusy(false);
+    }
+  };
+
+  const handleStartTestSnapshot = async () => {
+    setVerifyBusy(true);
+    setStatusMsg(null);
+    try {
+      const res = await window.gorilla.startTestSnapshot();
+      setStatusMsg({ ok: res.ok, text: res.message });
+    } catch (err) {
+      setStatusMsg({ ok: false, text: `Snapshot failed: ${(err as Error).message}` });
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
+
+  const handleCheckLastLaunch = async () => {
+    setVerifyBusy(true);
+    setStatusMsg(null);
+    try {
+      const res = await window.gorilla.checkLastLaunchResult(cleanExitConfirmed);
+      setRuntimeResult(res);
+      setStagedMods(res.staged);
+      setEvidenceOpen(true);
+      setStatusMsg({
+        ok: res.status !== 'crashed',
+        text: res.message,
+      });
+    } catch (err) {
+      setStatusMsg({ ok: false, text: `Verification failed: ${(err as Error).message}` });
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
+
+  const handleBisectDisable = async (ids: string[]) => {
+    setVerifyBusy(true);
+    setStatusMsg(null);
+    try {
+      const res = await window.gorilla.bisectDisableMods(ids);
+      setStagedMods(res.staged);
+      setStatusMsg({ ok: res.ok, text: res.message });
+    } catch (err) {
+      setStatusMsg({ ok: false, text: `Disable failed: ${(err as Error).message}` });
+    } finally {
+      setVerifyBusy(false);
     }
   };
 
@@ -407,6 +462,105 @@ export const ModCompatibilityScannerCard: React.FC = () => {
         </div>
       )}
 
+      {/* Runtime Verification & Crash-Bisect Strip */}
+      <div className="pt-3 border-t border-white/[0.07] space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-xs font-semibold text-white/90">
+              Runtime Verification (Exhibition Mode)
+            </div>
+            <div className="text-[11px] text-white/50">
+              Test new mods offline in Exhibition Mode first — leave Universe Mode untouched until a mod reaches Runtime Verified.
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex items-center gap-1.5 text-[11px] text-white/75 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={cleanExitConfirmed}
+                onChange={(e) => setCleanExitConfirmed(e.target.checked)}
+                className="accent-[#6CCB5F]"
+              />
+              <span>Clean Exhibition Exit</span>
+            </label>
+            <button
+              type="button"
+              disabled={verifyBusy}
+              onClick={handleStartTestSnapshot}
+              className="px-3 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.12] border border-white/[0.1] text-white text-xs font-medium disabled:opacity-50"
+            >
+              Start Test Snapshot (Exhibition)
+            </button>
+            <button
+              type="button"
+              disabled={verifyBusy}
+              onClick={handleCheckLastLaunch}
+              className="px-3 py-1.5 rounded-lg bg-[#6CCB5F]/15 hover:bg-[#6CCB5F]/25 border border-[#6CCB5F]/35 text-[#6CCB5F] text-xs font-semibold disabled:opacity-50"
+            >
+              Check Last Launch Result
+            </button>
+          </div>
+        </div>
+
+        {runtimeResult && (
+          <div
+            className={`p-3 rounded-xl border text-xs space-y-2 ${
+              runtimeResult.status === 'verified'
+                ? 'bg-[#6CCB5F]/10 border-[#6CCB5F]/30 text-[#6CCB5F]'
+                : runtimeResult.status === 'crashed'
+                ? 'bg-red-500/10 border-red-500/30 text-red-300'
+                : 'bg-white/[0.03] border-white/[0.08] text-white/80'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold">{runtimeResult.message}</span>
+              <div className="flex items-center gap-2">
+                {runtimeResult.bisectDisableIds.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={verifyBusy}
+                    onClick={() => handleBisectDisable(runtimeResult.bisectDisableIds)}
+                    className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-200 text-[11px] font-semibold"
+                  >
+                    {runtimeResult.bisectDisableIds.length === 1
+                      ? 'Disable Suspect Mod'
+                      : `Bisect Half (${runtimeResult.bisectDisableIds.length})`}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setEvidenceOpen((p) => !p)}
+                  className="px-2 py-1 rounded-lg bg-white/[0.06] text-[11px] text-white/75"
+                >
+                  {evidenceOpen ? 'Hide Evidence' : 'Last Session Evidence'}
+                </button>
+              </div>
+            </div>
+
+            {evidenceOpen && (
+              <div className="text-[11px] text-white/70 space-y-1 pt-1 border-t border-white/[0.08]">
+                {runtimeResult.bisectSuggestion && (
+                  <div className="text-[#FCE100]">{runtimeResult.bisectSuggestion}</div>
+                )}
+                {(runtimeResult.faultingModule || runtimeResult.exceptionCode) && (
+                  <div>
+                    Faulting module: <code>{runtimeResult.faultingModule ?? 'unknown'}</code> •
+                    Exception: <code>{runtimeResult.exceptionCode ?? 'unknown'}</code>
+                  </div>
+                )}
+                {runtimeResult.matchedLogLines.length > 0 && (
+                  <div className="font-mono text-[10px] text-white/55 max-h-24 overflow-y-auto">
+                    {runtimeResult.matchedLogLines.map((l, i) => (
+                      <div key={i}>{l}</div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
       {/* Staged Third-Party Mods List */}
       {stagedMods.length > 0 && (
         <div className="pt-3 border-t border-white/[0.07] space-y-2">
@@ -423,12 +577,22 @@ export const ModCompatibilityScannerCard: React.FC = () => {
                   <span className="text-xs font-semibold text-white">{m.originalFilename}</span>
                   <span
                     className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                      m.runtimeStatus === 'pre-flight-passed'
+                      m.runtimeStatus === 'runtime-verified'
+                        ? 'bg-[#6CCB5F]/20 text-[#6CCB5F]'
+                        : m.runtimeStatus === 'crashed-needs-review'
+                        ? 'bg-red-500/20 text-red-300'
+                        : m.runtimeStatus === 'pre-flight-passed'
                         ? 'bg-[#6CCB5F]/15 text-[#6CCB5F]'
                         : 'bg-[#FCE100]/15 text-[#FCE100]'
                     }`}
                   >
-                    {m.runtimeStatus === 'pre-flight-passed' ? 'Pre-Flight Passed' : 'Fixable / Review'}
+                    {m.runtimeStatus === 'runtime-verified'
+                      ? 'Runtime Verified (Build 27225470)'
+                      : m.runtimeStatus === 'crashed-needs-review'
+                      ? 'Crashed / Needs Review'
+                      : m.runtimeStatus === 'pre-flight-passed'
+                      ? 'Pre-Flight Passed'
+                      : 'Fixable / Review'}
                   </span>
                   {m.enabled && (
                     <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#60CDFF]/20 text-[#60CDFF]">

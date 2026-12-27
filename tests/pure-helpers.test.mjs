@@ -317,3 +317,126 @@ test('Slice 2 pure parsers: .arenaprofile, .booth, .propmaps, README hints, time
   assert.equal(classifySafeCopyDestination('Arena Profiles/AEW.arenaprofile'), 'sidecar');
   assert.equal(classifySafeCopyDestination('AEW_Dynamite.cak'), 'asset');
 });
+
+test('Slice 3: UNMAPPED_LOOSE_ASSETS, extension coverage, Event Viewer 1000, loader log, bisect, and cak-reader fallback', () => {
+  const { classifyModEntries } = require(
+    path.join(repoRoot, 'dist-electron', 'services', 'modScannerRules.js')
+  );
+  const {
+    parseEventViewerCrashOutput,
+    parseLoaderLogTail,
+    evaluateLaunchOutcome,
+  } = require(path.join(repoRoot, 'dist-electron', 'services', 'modRuntimeVerifier.js'));
+  const { resolveCakReaderPath } = require(
+    path.join(repoRoot, 'dist-electron', 'services', 'cakInspector.js')
+  );
+
+  // 1. Loose belt without .cak or game root -> Fixable / Review + UNMAPPED_LOOSE_ASSETS + slot cue
+  const looseBelt = classifyModEntries({
+    targetPath: 'belt.rar',
+    targetName: 'belt.rar',
+    format: 'rar',
+    sha256: 'AAA',
+    entries: [
+      { relativePath: 'AEW Belt/Belt_188_Default.mcd', size: 1000 },
+      { relativePath: 'AEW Belt/Belt_188_Default.mtls', size: 500 },
+      { relativePath: 'AEW Belt/havok/Default.hkt', size: 500 },
+      { relativePath: 'AEW Belt/Textures/base_mask.mskinfo', size: 56 },
+    ],
+  });
+  assert.equal(looseBelt.verdict, 'fixable');
+  assert.ok(looseBelt.findings.some((f) => f.code === 'UNMAPPED_LOOSE_ASSETS'));
+  assert.ok(looseBelt.findings.some((f) => f.code === 'LOOSE_SLOT_CUE' && f.message.includes('188')));
+
+  // 2. Loose attire without .cak or game root -> Fixable / Review + UNMAPPED_LOOSE_ASSETS + slot cue
+  const looseAttire = classifyModEntries({
+    targetPath: 'attire.zip',
+    targetName: 'attire.zip',
+    format: 'zip',
+    sha256: 'BBB',
+    entries: [
+      { relativePath: 'Vince/173_Alt_Attire/173_Attire.hpl', size: 12 },
+      { relativePath: 'Vince/173_Alt_Attire/173_Attire.ycl', size: 500 },
+      { relativePath: 'Vince/173_Alt_Attire/Materials/tops.jmtl', size: 200 },
+    ],
+  });
+  assert.equal(looseAttire.verdict, 'fixable');
+  assert.ok(looseAttire.findings.some((f) => f.code === 'UNMAPPED_LOOSE_ASSETS'));
+  assert.ok(looseAttire.findings.some((f) => f.code === 'LOOSE_SLOT_CUE' && f.message.includes('173')));
+
+  // 3. Properly rooted assets -> Compatible (Pre-Flight)
+  const rooted = classifyModEntries({
+    targetPath: 'rooted.zip',
+    targetName: 'rooted.zip',
+    format: 'zip',
+    sha256: 'CCC',
+    entries: [{ relativePath: 'Characters/173_Vince/173_Attire.mcd', size: 2000 }],
+  });
+  assert.equal(rooted.verdict, 'compatible');
+
+  // 4. Event Viewer Event ID 1000 / 0xc0000005 parser
+  const snapIso = '2026-12-27T10:00:00.000Z';
+  const evJson = JSON.stringify([
+    {
+      Id: 1000,
+      TimeCreated: '2026-12-27T10:05:00.000Z',
+      Message:
+        'Faulting application name: WWE2K26_x64.exe\nFaulting module name: dinput8.dll, version: 1.0\nException code: 0xc0000005',
+    },
+  ]);
+  const parsedCrash = parseEventViewerCrashOutput(evJson, snapIso);
+  assert.equal(parsedCrash?.faultingModule, 'dinput8.dll');
+  assert.equal(parsedCrash?.exceptionCode, '0xc0000005');
+  assert.equal(
+    parseEventViewerCrashOutput(
+      JSON.stringify([{ Id: 1000, TimeCreated: '2026-12-27T10:05:00.000Z', Message: 'Faulting application name: notepad.exe' }]),
+      snapIso
+    ),
+    null
+  );
+  assert.equal(parseEventViewerCrashOutput('', snapIso), null);
+
+  // 5. Loader log tail parser
+  const logSample = [
+    '[09:00:00.000] [ForgeHook-Main] mounted old.cak',
+    '[23:59:59.000] [ForgeHook-Main] confirmed mounted custom_arena.cak',
+    '[23:59:59.100] [ForgeHook-Main] ERROR: duplicate provider in custom_arena.cak',
+  ].join('\n');
+  const parsedLog = parseLoaderLogTail(logSample, '2026-12-27T12:00:00.000Z', 'forgehook.log');
+  assert.ok(parsedLog.mountedCaks.includes('custom_arena.cak'));
+  assert.equal(parsedLog.mountedCaks.includes('old.cak'), false);
+  assert.equal(parsedLog.errors.length, 1);
+
+  // 6. evaluateLaunchOutcome: pinpoint vs bisect vs clean verify
+  const baseSnap = {
+    version: 1,
+    snapshotAt: snapIso,
+    buildId: '27225470',
+    enabledMods: [
+      { id: 'm1', originalFilename: 'mod1.cak', cakFiles: ['mod1.cak'], sha256: '1' },
+      { id: 'm2', originalFilename: 'mod2.cak', cakFiles: ['mod2.cak'], sha256: '2' },
+    ],
+    newlyEnabledModIds: ['m1', 'm2'],
+    loaderFiles: [],
+  };
+  const bisectRes = evaluateLaunchOutcome({
+    snapshot: baseSnap,
+    crashEvent: parsedCrash,
+    loaderLogs: [],
+    cleanExitConfirmed: false,
+  });
+  assert.equal(bisectRes.status, 'crashed');
+  assert.equal(bisectRes.bisectDisableIds.length, 1); // ceil(2/2) = 1
+
+  const cleanRes = evaluateLaunchOutcome({
+    snapshot: baseSnap,
+    crashEvent: null,
+    loaderLogs: [],
+    cleanExitConfirmed: true,
+  });
+  assert.equal(cleanRes.status, 'verified');
+
+  // 7. resolveCakReaderPath works (returns path or null gracefully without throwing)
+  const resolvedReader = resolveCakReaderPath();
+  assert.ok(resolvedReader === null || typeof resolvedReader === 'string');
+});

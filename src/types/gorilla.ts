@@ -817,6 +817,13 @@ export interface GorillaBridge {
   enableStagedMod: (id: string) => Promise<ActionResult & { staged: StagedModManifest[] }>;
   disableStagedMod: (id: string) => Promise<ActionResult & { staged: StagedModManifest[] }>;
   removeStagedMod: (id: string) => Promise<ActionResult & { staged: StagedModManifest[] }>;
+  startTestSnapshot: () => Promise<ActionResult<{ snapshotPath?: string }>>;
+  checkLastLaunchResult: (
+    cleanExitConfirmed?: boolean
+  ) => Promise<RuntimeVerificationResult & { staged: StagedModManifest[] }>;
+  bisectDisableMods: (
+    ids: string[]
+  ) => Promise<ActionResult & { staged: StagedModManifest[] }>;
 }
 
 export type ScannerVerdict = 'compatible' | 'fixable' | 'incompatible';
@@ -877,7 +884,22 @@ export interface StagedModManifest {
   touchedVirtualPaths: string[];
   hasTexturesTdb: boolean;
   cakFiles: string[];
-  runtimeStatus: 'pre-flight-passed' | 'fixable-review' | 'runtime-verified';
+  runtimeStatus: 'pre-flight-passed' | 'fixable-review' | 'runtime-verified' | 'crashed-needs-review';
+  verifiedAt?: string | null;
+  verificationMethod?: 'log-confirmed' | 'clean-exit-confirmed' | null;
+  loaderLogMatched?: boolean;
+}
+
+export interface RuntimeVerificationResult {
+  status: 'verified' | 'crashed' | 'unknown' | 'no-snapshot';
+  message: string;
+  faultingModule: string | null;
+  exceptionCode: string | null;
+  crashTimestamp: string | null;
+  matchedLogLines: string[];
+  suspectModIds: string[];
+  bisectDisableIds: string[];
+  bisectSuggestion: string | null;
 }
 
 export interface ModScanReport {

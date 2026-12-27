@@ -49,6 +49,11 @@ import {
   stripAndStageMod,
 } from './services/modStagingService';
 import {
+  bisectDisableMods,
+  checkLastLaunchResult,
+  startTestSnapshot,
+} from './services/modRuntimeVerifier';
+import {
   attachLiveUnlockerToPid,
   evaluateBuildGuard,
   getNativeUnlockerStatus,
@@ -1309,6 +1314,23 @@ function registerIpcHandlers(): void {
   ipcMain.handle('mod-scanner:remove-staged-mod', async (_event, id: string) => {
     const res = removeStagedMod(id);
     return { ...res, staged: listStagedMods() };
+  });
+
+  ipcMain.handle('mod-scanner:start-test-snapshot', async () => {
+    const discovery = await getDiscovery();
+    return startTestSnapshot(discovery.gameInstallPath, discovery.buildId);
+  });
+
+  ipcMain.handle(
+    'mod-scanner:check-last-launch',
+    async (_event, cleanExitConfirmed = false) => {
+      const discovery = await getDiscovery();
+      return checkLastLaunchResult(discovery.gameInstallPath, cleanExitConfirmed);
+    }
+  );
+
+  ipcMain.handle('mod-scanner:bisect-disable-mods', async (_event, ids: string[]) => {
+    return bisectDisableMods(ids);
   });
 
   ipcMain.handle(
