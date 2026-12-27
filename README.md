@@ -55,10 +55,10 @@ Gorilla Studio organizes every workflow into six dedicated tabs inside the deskt
    - **`DataCtrlLink.log` is only required for legacy `AuroraForge.CAKModLoader.ftrib` installs.** For newer **AuroraForge 3.9.14 / `wwe26-loader 1.79` (ForgeHook)** setups without `.ftrib`, Gorilla reads `forgehook-runtime_log.txt` / `cakehook-log.txt` or reports **`Loader active — Ready to mount mods_override.cak`** based on **file presence on disk**, not confirmed runtime injection. If `dinput8.dll` is missing, it shows **`Loader DLL missing — see setup steps below`**.
 
 > [!WARNING]
-> **Known Issues / Needs Fixing — Third-Party Mod Loading (`Needs Fixing / Unverified`):**
-> - **Third-party `.cak` mods (e.g., Pro Wrestling Mods packages), custom music `.pck` packs, and AuroraForge `3.9.14` (`wwe26-loader 1.79`) runtime mounting are currently `Needs Fixing / Unverified` on WWE 2K26 Build `27225470`.**
-> - Earlier post-Build `27225470` attempts hit **`0xc0000005` memory access violations** with incompatible loader files, and third-party Pro Wrestling Mods / CakeHook runtime compatibility on Build `27225470` has not yet been confirmed in-game.
-> - Gorilla Studio's own launcher utilities (**Firewall Scheduled Tasks**, **Full Save Guard**, and **Local Server Emulator** UI/cleanup) are distinct from third-party runtime mod injection.
+> **Known Issues / Verification Status:**
+> - **Third-Party Mod Loading (`Needs Fixing / Unverified`):** Third-party `.cak` mods (e.g., Pro Wrestling Mods packages), custom music `.pck` packs, and AuroraForge `3.9.14` (`wwe26-loader 1.79`) runtime mounting are currently **`Needs Fixing / Unverified`** on WWE 2K26 Build `27225470`. Gorilla's green loader badge checks **file presence only** (`dinput8.dll`, `Plugins\`, `mods\mods_override.cak`), not runtime injection; earlier post-Build `27225470` attempts hit **`0xc0000005` memory access violations** with incompatible loader files, and Pro Wrestling Mods / CakeHook compatibility on Build `27225470` remains unverified.
+> - **Master Game Unlocker & Local Server Emulator (`Unverified / Pending Live Test`):** Implemented in code; local baseline checks confirmed TCP port `443` has no existing `LISTENING` socket (`Get-NetTCPConnection -LocalPort 443 -State Listen`) and `hosts` has zero active non-comment entries (no confirmed emulator failures yet), pending an isolated offline Exhibition smoke test.
+> - Gorilla Studio's own launcher utilities (**Firewall Scheduled Tasks**, **Full Save Guard**) are verified and distinct from third-party runtime mod injection.
 
 ### How the Local Server Emulator Works (`localServerEmulator.ts`)
 - **Purpose:** Provides a local HTTP/HTTPS replay & capture server for WWE 2K26 endpoints (`my.2k.com`, `api.2kcoretech.online`, `peg-26.wwe.2kgames.net`, `gs-26.wwe.2kgames.net`, `ugc.2k.com`, `images.wwe2k.com`, etc.) so custom image uploads and offline requests can be captured or replayed locally.

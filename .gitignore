@@ -21,6 +21,7 @@ blender-exports/
 *.cak
 *.exe
 *.dll
+!build/bin/README.md
 *.vdf
 *.pck
 *.bk2
