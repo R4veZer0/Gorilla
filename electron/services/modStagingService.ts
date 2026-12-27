@@ -143,6 +143,7 @@ export async function stripAndStageMod(
 
   const quarantinedFiles: string[] = [];
   const cakFiles: string[] = [];
+  let unmappedCount = 0;
 
   try {
     fs.mkdirSync(assetsDir, { recursive: true });
@@ -194,6 +195,7 @@ export async function stripAndStageMod(
           const dst = path.join(unmappedDir, rel);
           fs.mkdirSync(path.dirname(dst), { recursive: true });
           fs.copyFileSync(full, dst);
+          unmappedCount++;
         } else {
           // Preserve exact original .cak filename
           const dstRel = ext === '.cak' || /\.cak$/i.test(rel) ? path.basename(rel) : rel;
@@ -230,6 +232,7 @@ export async function stripAndStageMod(
       touchedVirtualPaths,
       hasTexturesTdb,
       cakFiles,
+      unmappedCount,
       runtimeStatus: report.verdict === 'compatible' ? 'pre-flight-passed' : 'fixable-review',
     };
 

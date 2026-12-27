@@ -68,6 +68,7 @@ export interface StagedModManifest {
   touchedVirtualPaths: string[];
   hasTexturesTdb: boolean;
   cakFiles: string[];
+  unmappedCount?: number;
   runtimeStatus: 'pre-flight-passed' | 'fixable-review' | 'runtime-verified' | 'crashed-needs-review';
   verifiedAt?: string | null;
   verificationMethod?: 'log-confirmed' | 'clean-exit-confirmed' | null;

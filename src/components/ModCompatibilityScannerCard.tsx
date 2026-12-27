@@ -39,7 +39,7 @@ export const ModCompatibilityScannerCard: React.FC = () => {
   const [stockIndex, setStockIndex] = useState<StockIndexStatus | null>(null);
   const [stagedMods, setStagedMods] = useState<StagedModManifest[]>([]);
   const [verifyBusy, setVerifyBusy] = useState(false);
-  const [cleanExitConfirmed, setCleanExitConfirmed] = useState(true);
+  const [cleanExitConfirmed, setCleanExitConfirmed] = useState(false);
   const [runtimeResult, setRuntimeResult] = useState<RuntimeVerificationResult | null>(null);
   const [evidenceOpen, setEvidenceOpen] = useState(true);
 
@@ -603,15 +603,21 @@ export const ModCompatibilityScannerCard: React.FC = () => {
                 <div className="text-[11px] text-white/50">
                   {m.cakFiles.length} .cak • {m.quarantinedFiles.length} quarantined •{' '}
                   {m.externalToolSidecars.length} sidecar(s) held aside
+                  {m.unmappedCount ? ` • ${m.unmappedCount} unmapped in _unmapped\\` : ''}
                 </div>
               </div>
 
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  disabled={stagingBusy}
+                  disabled={stagingBusy || (!m.enabled && m.cakFiles.length === 0)}
+                  title={
+                    !m.enabled && m.cakFiles.length === 0
+                      ? 'Requires path mapping and .cak baking before enabling in mods\\'
+                      : undefined
+                  }
                   onClick={() => handleToggleEnable(m)}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold border ${
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold border disabled:opacity-40 disabled:cursor-not-allowed ${
                     m.enabled
                       ? 'bg-white/[0.08] border-white/[0.15] text-white hover:bg-white/[0.14]'
                       : 'bg-[#60CDFF]/15 border-[#60CDFF]/35 text-[#60CDFF] hover:bg-[#60CDFF]/25'
