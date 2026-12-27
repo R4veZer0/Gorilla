@@ -230,6 +230,8 @@ function createWindow(): void {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      // Required so preload.ts can resolve local drop paths (webUtils.getPathForFile)
+      // and Node/CommonJS imports; contextIsolation stays true and nodeIntegration false.
       sandbox: false,
     },
   });
