@@ -13,6 +13,7 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { ModBakeResult, ModCategory, ModEntry } from '../types/gorilla';
+import { ModCompatibilityScannerCard } from '../components/ModCompatibilityScannerCard';
 
 interface ModsPageProps {
   mods: ModEntry[];
@@ -197,6 +198,9 @@ export const ModsPage: React.FC<ModsPageProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Read-Only Mod Compatibility Scanner */}
+      <ModCompatibilityScannerCard />
 
       {/* Drag-and-Drop PWM Package Ingestion Zone */}
       <div

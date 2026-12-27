@@ -377,6 +377,12 @@ const gorillaApi = {
     ipcRenderer.invoke('gorilla:open-external-url', url),
   openThirdPartyNotices: (): Promise<{ ok: boolean; path?: string; message?: string }> =>
     ipcRenderer.invoke('gorilla:open-third-party-notices'),
+  scanModPath: (targetPath: string): Promise<unknown> =>
+    ipcRenderer.invoke('mod-scanner:scan-path', targetPath),
+  scanModDialog: (mode: 'archive' | 'folder'): Promise<{ canceled: boolean; report?: unknown }> =>
+    ipcRenderer.invoke('mod-scanner:scan-folder', mode),
+  openTestModsFolder: (): Promise<{ ok: boolean; message: string }> =>
+    ipcRenderer.invoke('mod-scanner:open-test-folder'),
 };
 
 contextBridge.exposeInMainWorld('gorilla', gorillaApi);

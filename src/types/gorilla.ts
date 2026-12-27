@@ -807,6 +807,42 @@ export interface GorillaBridge {
   setAppConfig: (patch: { showHowToUseOnStartup?: boolean }) => Promise<{ showHowToUseOnStartup: boolean }>;
   openExternalUrl: (url: string) => Promise<{ ok: boolean; message?: string }>;
   openThirdPartyNotices: () => Promise<{ ok: boolean; path?: string; message?: string }>;
+  scanModPath: (targetPath: string) => Promise<ModScanReport>;
+  scanModDialog: (mode: 'archive' | 'folder') => Promise<{ canceled: boolean; report?: ModScanReport }>;
+  openTestModsFolder: () => Promise<ActionResult>;
+}
+
+export type ScannerVerdict = 'compatible' | 'fixable' | 'incompatible';
+export type FindingSeverity = 'error' | 'warning' | 'info';
+export type ModSourceFormat = 'zip' | '7z' | 'rar' | 'folder' | 'cak' | 'unknown';
+
+export interface ModFinding {
+  severity: FindingSeverity;
+  code: string;
+  message: string;
+  affectedPaths: string[];
+  suggestedAction: string;
+}
+
+export interface ModScanReport {
+  targetPath: string;
+  targetName: string;
+  verdict: ScannerVerdict;
+  verdictLabel: string;
+  confidenceNote: string;
+  detectedRoot: string | null;
+  format: ModSourceFormat;
+  sha256: string | null;
+  counts: {
+    totalFiles: number;
+    totalBytes: number;
+    errors: number;
+    warnings: number;
+  };
+  findings: ModFinding[];
+  quarantineCandidates: string[];
+  sharedTablePaths: string[];
+  scannedAt: string;
 }
 
 declare global {

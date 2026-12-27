@@ -36,6 +36,7 @@ extracted/
 dumps/
 game-dumps/
 reference-schemas/
+test-mods/
 
 # OS & Editor Noise
 .DS_Store
@@ -43,3 +44,6 @@ Thumbs.db
 *.swp
 .env
 .env.*
+
+# Local third-party mod testing sandbox
+test-mods/

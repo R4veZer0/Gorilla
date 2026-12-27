@@ -39,6 +39,7 @@ import {
   togglePinBackup,
   verifyBackupIntegrity,
 } from './services/saveGuard';
+import { scanModInput } from './services/modCompatibilityScanner';
 import {
   attachLiveUnlockerToPid,
   evaluateBuildGuard,
@@ -1218,6 +1219,35 @@ function registerIpcHandlers(): void {
   ipcMain.handle('gorilla:emulator-launch-game', async () => {
     const discovery = await ensureValidGameDirOrPrompt();
     return launchGameWithEmulator(discovery);
+  });
+
+  ipcMain.handle('mod-scanner:scan-path', async (_event, targetPath: string) => {
+    return scanModInput(targetPath);
+  });
+
+  ipcMain.handle('mod-scanner:scan-folder', async (_event, mode: 'archive' | 'folder' = 'archive') => {
+    const props: Array<'openFile' | 'openDirectory'> =
+      mode === 'folder' ? ['openDirectory'] : ['openFile'];
+    const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow!, {
+      title: mode === 'folder' ? 'Select Mod Folder to Pre-Flight Scan' : 'Select Mod Archive (.zip, .7z, .rar, .cak)',
+      properties: props,
+      filters:
+        mode === 'archive'
+          ? [{ name: 'Mod Packages', extensions: ['zip', '7z', 'rar', 'cak'] }]
+          : undefined,
+    });
+    if (canceled || !filePaths[0]) {
+      return { canceled: true };
+    }
+    const report = await scanModInput(filePaths[0]);
+    return { canceled: false, report };
+  });
+
+  ipcMain.handle('mod-scanner:open-test-folder', async () => {
+    const testModsDir = path.join(app.getAppPath(), 'test-mods');
+    fs.mkdirSync(path.join(testModsDir, 'incoming'), { recursive: true });
+    await shell.openPath(testModsDir);
+    return { ok: true, message: `Opened ${testModsDir}` };
   });
 
   ipcMain.handle(

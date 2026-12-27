@@ -86,3 +86,114 @@ test('radInstallHelpers validates PE MZ headers, Start-Process args, and UAC 122
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('modScannerRules classifies compatible, fixable, and incompatible mod inputs accurately', () => {
+  const { classifyModEntries } = require(
+    path.join(repoRoot, 'dist-electron', 'services', 'modScannerRules.js')
+  );
+
+  // 1. Clean isolated asset zip -> compatible
+  const clean = classifyModEntries({
+    targetPath: 'clean.zip',
+    targetName: 'clean.zip',
+    format: 'zip',
+    sha256: 'ABC',
+    entries: [
+      { relativePath: 'Characters/100_The_Rock/Textures/head_color.dds', size: 1024 },
+      { relativePath: 'Movies/SS/9005/Titantron.bk2', size: 2048 },
+    ],
+  });
+  assert.equal(clean.verdict, 'compatible');
+
+  // 2. Nested wrapper folder -> fixable + detectedRoot
+  const wrapped = classifyModEntries({
+    targetPath: 'wrapped.zip',
+    targetName: 'wrapped.zip',
+    format: 'zip',
+    sha256: 'DEF',
+    entries: [{ relativePath: 'MyModPack/Characters/100/body.dds', size: 512 }],
+  });
+  assert.equal(wrapped.verdict, 'fixable');
+  assert.equal(wrapped.detectedRoot, 'MyModPack/');
+
+  // 3. Bundled dinput8.dll alongside assets -> fixable + quarantineCandidates
+  const bundledDll = classifyModEntries({
+    targetPath: 'bundled.zip',
+    targetName: 'bundled.zip',
+    format: 'zip',
+    sha256: 'GHI',
+    entries: [
+      { relativePath: 'dinput8.dll', size: 1000 },
+      { relativePath: 'Characters/100/body.dds', size: 2000 },
+    ],
+  });
+  assert.equal(bundledDll.verdict, 'fixable');
+  assert.ok(bundledDll.quarantineCandidates.includes('dinput8.dll'));
+
+  // 4. Zip Slip traversal -> incompatible
+  const zipSlip = classifyModEntries({
+    targetPath: 'evil.zip',
+    targetName: 'evil.zip',
+    format: 'zip',
+    sha256: 'JKL',
+    entries: [{ relativePath: '../../Windows/System32/evil.dll', size: 100 }],
+  });
+  assert.equal(zipSlip.verdict, 'incompatible');
+  assert.ok(zipSlip.findings.some((f) => f.code === 'ZIP_SLIP_OR_UNSAFE_PATH'));
+
+  // 5. Legacy .pac -> incompatible
+  const legacyPac = classifyModEntries({
+    targetPath: 'old2k19.zip',
+    targetName: 'old2k19.zip',
+    format: 'zip',
+    sha256: 'MNO',
+    entries: [{ relativePath: 'pac/ch/ch10002.pac', size: 4096 }],
+  });
+  assert.equal(legacyPac.verdict, 'incompatible');
+  assert.ok(legacyPac.findings.some((f) => f.code === 'LEGACY_PAC_2K19_2K25'));
+
+  // 6. Tribute/CakeHook compiled DLL-only package -> incompatible
+  const dllOnly = classifyModEntries({
+    targetPath: 'plugin.zip',
+    targetName: 'plugin.zip',
+    format: 'zip',
+    sha256: 'PQR',
+    entries: [{ relativePath: 'Plugins/tribute_hook.dlp', size: 4096 }],
+  });
+  assert.equal(dllOnly.verdict, 'incompatible');
+  assert.ok(dllOnly.findings.some((f) => f.code === 'COMPILED_LOADER_ONLY'));
+
+  // 7. Shared .jsfb overlap -> fixable + sharedTablePaths
+  const sharedJsfb = classifyModEntries({
+    targetPath: 'roster.zip',
+    targetName: 'roster.zip',
+    format: 'zip',
+    sha256: 'STU',
+    entries: [{ relativePath: 'Roster/CharProfileTable.jsfb', size: 8192 }],
+  });
+  assert.equal(sharedJsfb.verdict, 'fixable');
+  assert.ok(sharedJsfb.sharedTablePaths.includes('Roster/CharProfileTable.jsfb'));
+
+  // 8. Missing 7z.exe fallback -> fixable
+  const missing7z = classifyModEntries({
+    targetPath: 'mod.7z',
+    targetName: 'mod.7z',
+    format: '7z',
+    sha256: 'VWX',
+    entries: [],
+    sevenZipMissing: true,
+  });
+  assert.equal(missing7z.verdict, 'fixable');
+  assert.ok(missing7z.findings.some((f) => f.code === 'SEVEN_ZIP_MISSING'));
+
+  // 9. Standalone .cak -> fixable (Slice 2 deep peek)
+  const cak = classifyModEntries({
+    targetPath: 'custom_mod.cak',
+    targetName: 'custom_mod.cak',
+    format: 'cak',
+    sha256: 'YZA',
+    entries: [{ relativePath: 'custom_mod.cak', size: 65536, magicHex: '43414B' }],
+  });
+  assert.equal(cak.verdict, 'fixable');
+  assert.ok(cak.findings.some((f) => f.code === 'CAK_SLICE2_PEEK_NEEDED'));
+});
