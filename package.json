@@ -1,6 +1,7 @@
 {
   "name": "gorilla-studio",
   "version": "1.22.1",
+  "license": "GPL-3.0-or-later",
   "author": "Gorilla Studio",
   "description": "Gorilla - Private Offline Modding & Unlocker Studio for WWE 2K26",
   "main": "dist-electron/main.js",
@@ -73,16 +74,15 @@
         "filter": [
           "ffmpeg.exe",
           "ffprobe.exe",
+          "texconv.exe",
           "*.dll"
         ]
       },
       {
-        "from": "reference-schemas",
-        "to": "reference-schemas",
+        "from": "electron/vendor/aurora-forge",
+        "to": "vendor/aurora-forge",
         "filter": [
-          "**/*",
-          "!umbrella-app/**",
-          "!.github/**"
+          "**/*"
         ]
       },
       {

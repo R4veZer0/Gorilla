@@ -16,12 +16,12 @@ Place the required Windows x64 binaries below before running `npm run electron:b
 | `build/bin/avutil-60.dll` | FFmpeg shared utility runtime | [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) |
 | `build/bin/swresample-6.dll` | FFmpeg audio resampling runtime | [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) |
 | `build/bin/swscale-9.dll` | FFmpeg video scaling runtime | [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) |
+| `build/bin/texconv.exe` | DDS texture conversion & processing (MIT — Microsoft DirectXTex) | [microsoft/DirectXTex](https://github.com/microsoft/DirectXTex/releases) |
 
 ## Additional Helper Binaries (Packaged Separately)
 
 | Relative Path | Purpose | Upstream Source |
 | :--- | :--- | :--- |
-| `reference-schemas/texconv.exe` | PNG/JPG/DDS texture conversion (`BC7_UNORM` / `BC3_UNORM`) | [microsoft/DirectXTex](https://github.com/microsoft/DirectXTex/releases) |
 | `native-unlocker/build/GorillaOodleHelper.exe` | Local Oodle `.cak` extraction helper (`oodleHelper.ts`) | Built from `native-unlocker/` (`CMakeLists.txt` / `build.bat`) |
 | `tools/rad/` *(downloaded on demand)* | RAD Video Tools (`binkconv`) for `.bk2` encoding | [RAD Game Tools](https://www.radgametools.com/) |
 

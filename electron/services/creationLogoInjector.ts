@@ -48,7 +48,8 @@ const TARGET_MAP: Record<CreationLogoTarget, { tableRel: string; baseFolder: str
   },
 };
 
-import { getLogsDir, resolveBundledResource } from './appPaths';
+import { getLogsDir, resolveBundledBinary } from './appPaths';
+import { resolveVendorAsset } from './vendorPaths';
 
 function appendLog(line: string): void {
   try {
@@ -64,7 +65,8 @@ function appendLog(line: string): void {
 }
 
 function resolveRefPath(relPath: string): string | null {
-  return resolveBundledResource(path.join('reference-schemas', relPath));
+  if (relPath === 'texconv.exe') return resolveBundledBinary('texconv.exe');
+  return resolveVendorAsset(relPath);
 }
 
 function getLogoRegistryPath(stagingPath: string): string {

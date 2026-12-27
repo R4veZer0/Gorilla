@@ -1,7 +1,13 @@
 GORILLA STUDIO — THIRD-PARTY NOTICES & ATTRIBUTIONS
 Created by R4veZer0 • Supported by Antigravity
 
-1. FFmpeg & FFprobe (Bundled in resources\bin\)
+1. Aurora Forge NT100 Runtime Subset (electron\vendor\aurora-forge\)
+   - Copyright (C) 2026 VikingStudios / Dave Granlet
+   - License: GNU General Public License v3.0 or later (GPL-3.0-or-later)
+   - Full License Text: See electron\vendor\aurora-forge\LICENSE (and root LICENSE)
+   - File Inventory & SHA-256: See electron\vendor\aurora-forge\NOTICE.md
+
+2. FFmpeg & FFprobe (Bundled in resources\bin\)
    - Build Version: N-121199-g5cb6d2221a-20250924 (Windows x64 shared build)
    - Build Configuration: --enable-gpl --enable-version3
    - License: GNU General Public License v3.0 (GPLv3)
@@ -11,22 +17,25 @@ Created by R4veZer0 • Supported by Antigravity
      * Windows build origin: https://github.com/BtbN/FFmpeg-Builds
    - Public Distribution Notice: When distributing Gorilla Studio publicly with these GPLv3 FFmpeg binaries, the download page or release must link to or provide the corresponding FFmpeg source code for commit g5cb6d2221a in accordance with GPLv3 Section 6.
 
-2. Microsoft DirectXTex (texconv.exe)
+3. Microsoft DirectXTex (texconv.exe — User-Supplied / Packaged in build\bin\)
    - License: MIT License
    - Copyright (c) Microsoft Corporation
-   - Website: https://github.com/microsoft/DirectXTex
+   - Website: https://github.com/microsoft/DirectXTex/releases
 
-3. Electron & Node.js
+4. Electron, Node.js & npm Dependencies (including yauzl)
    - License: MIT License
    - Website: https://www.electronjs.org/
 
-4. RAD Video Tools (Bink Video)
-   - Downloaded on-demand by the user to %APPDATA%\Gorilla\tools\rad\ (not bundled in Gorilla-Setup.exe).
+5. RAD Video Tools (Bink Video)
+   - Downloaded on-demand by the user to %APPDATA%\gorilla-studio\tools\rad\ (not bundled in Gorilla-Setup.exe).
    - Subject to RAD Game Tools' end-user license terms: https://www.radgametools.com/
 
-5. Third-Party Game Hook / Loader DLLs (dinput8.dll / CakeHook / AuroraForge)
+6. 7-Zip (Optional System Install for .7z / .rar Inspection)
+   - Not bundled; Gorilla detects an existing system 7z.exe if installed (https://www.7-zip.org/).
+
+7. Third-Party Game Hook / Loader DLLs (dinput8.dll / CakeHook / AuroraForge)
    - Not bundled or redistributed with Gorilla Studio. Users import and manage their own loader DLLs locally.
 
-6. Icon Attribution
+8. Icon Attribution
    - Gorilla icons created by egorpolyakov - Flaticon
    - URL: https://www.flaticon.com/free-icons/gorilla

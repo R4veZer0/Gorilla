@@ -9,7 +9,7 @@
 [![Version](https://img.shields.io/badge/Version-1.22.1-60CDFF?style=for-the-badge)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.1)
 [![WWE 2K26](https://img.shields.io/badge/WWE%202K26-v1.22%20%7C%20Build%2027225470-6CCB5F?style=for-the-badge)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.1)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.1)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=for-the-badge)](LICENSE)
 [![CI](https://github.com/R4veZer0/Gorilla/actions/workflows/ci.yml/badge.svg)](https://github.com/R4veZer0/Gorilla/actions/workflows/ci.yml)
 <br />
 [![Electron](https://img.shields.io/badge/Electron-33-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
@@ -170,15 +170,16 @@ npm install
 | `npm run electron:installer` | Build NSIS installer `dist-installer\Gorilla-Setup.exe` |
 
 > [!NOTE]
-> **External Binaries for Packaging:** Fresh Git clones do not include compiled `.exe` or `.dll` files. Before running `npm run electron:build` or `npm run electron:installer`, place the required FFmpeg shared binaries into `build/bin/` (and `texconv.exe` / `GorillaOodleHelper.exe` as listed in [build/bin/README.md](build/bin/README.md)). `npm run build` and unit tests work without them.
+> **External Binaries for Packaging:** Fresh Git clones include the minimal vendored Aurora Forge runtime modules (`electron/vendor/aurora-forge/`) and do **not** require an untracked `reference-schemas/` folder. Compiled `.exe` and `.dll` files are excluded from Git—before running `npm run electron:build` or `npm run electron:installer`, place the required FFmpeg shared binaries and `texconv.exe` into `build/bin/` (plus `GorillaOodleHelper.exe` as listed in [build/bin/README.md](build/bin/README.md)). `npm run build` and `npm test` work without them.
 
 ---
 
 ## 📜 License, Disclaimer & Credits
 
-- **License:** Released under the [MIT License](LICENSE) (`Copyright (c) 2026 R4veZer0`).
+- **License:** Released under the [GNU General Public License v3.0 or later (GPL-3.0-or-later)](LICENSE).
+- **Vendored Runtime Subset:** Includes minimal unmodified `.js` modules from **Aurora Forge NT100** (`Copyright (C) 2026 VikingStudios / Dave Granlet`, `GPL-3.0-or-later`) in `electron/vendor/aurora-forge/`.
 - **Author:** Created by **R4veZer0** • Supported by **Antigravity**
-- **External Loader:** **AuroraForge** is a separate external project ([AuroraForge Releases](https://github.com/davegranlet/AuroraForge-Stable/releases)) and is not bundled in this repository.
+- **External Loader:** **AuroraForge** (`dinput8.dll` / `.dlp` runtime loader) is a separate external project ([AuroraForge Releases](https://github.com/davegranlet/AuroraForge-Stable/releases)) and is not bundled in this repository.
 - **Icon Attribution:** Gorilla icons created by [egorpolyakov - Flaticon](https://www.flaticon.com/free-icons/gorilla)
 - **Third-Party Tools & Licenses:** See [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) and [build/licenses/GPL-3.0.txt](build/licenses/GPL-3.0.txt) (FFmpeg, DirectXTex `texconv`, Electron).
 - **No Affiliation:** Unofficial fan-made modding utility with no affiliation with Take-Two Interactive, 2K, Visual Concepts, or WWE.

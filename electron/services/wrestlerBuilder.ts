@@ -1,4 +1,4 @@
-import { app, shell } from 'electron';
+import { shell } from 'electron';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
 import * as fs from 'fs';
@@ -22,7 +22,8 @@ import {
   resolveOodleHelperExe,
 } from './oodleHelper';
 
-import { getBlenderExportsDir, getLogsDir } from './appPaths';
+import { getBlenderExportsDir, getLogsDir, resolveBundledBinary } from './appPaths';
+import { resolveVendorAsset } from './vendorPaths';
 
 const execFileAsync = promisify(execFile);
 
@@ -40,15 +41,8 @@ function appendMcdLog(line: string): void {
 }
 
 function resolveRefPath(relPath: string): string | null {
-  const candidates = [
-    path.join(app.getAppPath(), 'reference-schemas', relPath),
-    path.join(process.cwd(), 'reference-schemas', relPath),
-    path.join(process.resourcesPath || '', 'reference-schemas', relPath),
-  ];
-  for (const c of candidates) {
-    if (c && fs.existsSync(c)) return c;
-  }
-  return null;
+  if (relPath === 'texconv.exe') return resolveBundledBinary('texconv.exe');
+  return resolveVendorAsset(relPath);
 }
 
 const DEFAULT_PARTS: SubMeshPart[] = [

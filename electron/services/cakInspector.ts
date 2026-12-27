@@ -1,9 +1,9 @@
-import * as fs from 'fs';
 import * as path from 'path';
 import {
   CakInspectionSummary,
   ModFinding,
 } from './modScannerRules';
+import { resolveVendorAsset } from './vendorPaths';
 
 export interface CakVirtualFileEntry {
   name: string;
@@ -24,17 +24,7 @@ export interface CakSessionLike {
 }
 
 export function resolveCakReaderPath(): string | null {
-  const candidates = [
-    process.resourcesPath
-      ? path.join(process.resourcesPath, 'reference-schemas', 'cak-foundry', 'electron', 'cak-reader.js')
-      : '',
-    path.join(process.cwd(), 'reference-schemas', 'cak-foundry', 'electron', 'cak-reader.js'),
-    path.resolve(__dirname, '..', '..', 'reference-schemas', 'cak-foundry', 'electron', 'cak-reader.js'),
-  ];
-  for (const c of candidates) {
-    if (c && fs.existsSync(c)) return c;
-  }
-  return null;
+  return resolveVendorAsset(path.join('cak-foundry', 'electron', 'cak-reader.js'));
 }
 
 const SHARED_TABLE_PATTERN = /(^|\/)(roster|cas|orion|hide|matchmake|global)\/|\.(jsfb|adefs)$/i;
@@ -172,7 +162,7 @@ export function inspectCakFileReadOnly(
           code: 'CAK_READER_MISSING',
           message: `Cannot deep-inspect ${path.basename(cakPath)}: cak-reader.js helper was not found.`,
           affectedPaths: [path.basename(cakPath)],
-          suggestedAction: 'Ensure reference-schemas/cak-foundry/electron/cak-reader.js is available.',
+          suggestedAction: 'Ensure electron/vendor/aurora-forge/cak-foundry/electron/cak-reader.js is available.',
         },
       ],
       virtualPaths: [],

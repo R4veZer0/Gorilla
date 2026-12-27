@@ -436,7 +436,9 @@ test('Slice 3: UNMAPPED_LOOSE_ASSETS, extension coverage, Event Viewer 1000, loa
   });
   assert.equal(cleanRes.status, 'verified');
 
-  // 7. resolveCakReaderPath works (returns path or null gracefully without throwing)
+  // 7. resolveCakReaderPath resolves vendored electron/vendor/aurora-forge path without reference-schemas/
   const resolvedReader = resolveCakReaderPath();
-  assert.ok(resolvedReader === null || typeof resolvedReader === 'string');
+  assert.ok(typeof resolvedReader === 'string' && resolvedReader.length > 0);
+  assert.equal(resolvedReader.includes('reference-schemas'), false);
+  assert.ok(resolvedReader.replace(/\\/g, '/').endsWith('electron/vendor/aurora-forge/cak-foundry/electron/cak-reader.js'));
 });

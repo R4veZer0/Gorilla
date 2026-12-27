@@ -68,11 +68,8 @@ export function resolveBundledBinary(exeName: string): string | null {
   const candidates = [
     process.resourcesPath ? path.join(process.resourcesPath, 'bin', exeName) : '',
     process.resourcesPath ? path.join(process.resourcesPath, exeName) : '',
-    process.resourcesPath ? path.join(process.resourcesPath, 'reference-schemas', exeName) : '',
     path.join(app.getAppPath(), 'build', 'bin', exeName),
-    path.join(app.getAppPath(), 'reference-schemas', exeName),
     path.join(process.cwd(), 'build', 'bin', exeName),
-    path.join(process.cwd(), 'reference-schemas', exeName),
   ];
   for (const c of candidates) {
     if (c && fs.existsSync(c)) return c;
