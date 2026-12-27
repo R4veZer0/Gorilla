@@ -6,9 +6,9 @@
 
 **Offline Modding, Unlocker, Save Guard & Media Studio for WWE 2K26 (PC)**
 
-[![Version](https://img.shields.io/badge/Version-1.22.0-60CDFF?style=for-the-badge)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0)
-[![WWE 2K26](https://img.shields.io/badge/WWE%202K26-v1.22%20%7C%20Build%2027225470-6CCB5F?style=for-the-badge)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0)
+[![Version](https://img.shields.io/badge/Version-1.22.1-60CDFF?style=for-the-badge)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.1)
+[![WWE 2K26](https://img.shields.io/badge/WWE%202K26-v1.22%20%7C%20Build%2027225470-6CCB5F?style=for-the-badge)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.1)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.1)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 [![CI](https://github.com/R4veZer0/Gorilla/actions/workflows/ci.yml/badge.svg)](https://github.com/R4veZer0/Gorilla/actions/workflows/ci.yml)
 <br />
@@ -18,7 +18,7 @@
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Three.js](https://img.shields.io/badge/Three.js-0.187-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
 
-[Download v1.22.0 Installer](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0) • [Wiki Documentation](https://github.com/R4veZer0/Gorilla/wiki) • [Roadmap](https://github.com/R4veZer0/Gorilla/wiki/Roadmap-and-Planned-Additions) • [Features](#-at-a-glance-features) • [Unlocker & Emulator](#-master-game-unlocker--local-server-emulator) • [Firewall Tasks](#-firewall-scheduled-tasks-gorilla_2k_block) • [Save Guard](#-full-save-guard-cas-universe--all-modes) • [Getting Started](#-getting-started--requirements) • [Troubleshooting](#-safety-rollback--troubleshooting)
+[Download v1.22.1 Installer](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.1) • [Wiki Documentation](https://github.com/R4veZer0/Gorilla/wiki) • [Roadmap](https://github.com/R4veZer0/Gorilla/wiki/Roadmap-and-Planned-Additions) • [Features](#-at-a-glance-features) • [Unlocker & Emulator](#-master-game-unlocker--local-server-emulator) • [Firewall Tasks](#-firewall-scheduled-tasks-gorilla_2k_block) • [Save Guard](#-full-save-guard-cas-universe--all-modes) • [Getting Started](#-getting-started--requirements) • [Troubleshooting](#-safety-rollback--troubleshooting)
 
 </div>
 
@@ -120,8 +120,8 @@ Routine save zips stay fast (~12 MB) by **excluding** local caches/telemetry and
 
 ## 🚀 Getting Started & Requirements
 
-1. **Install Gorilla Studio v1.22.0 (Windows 10 / 11 64-bit; primarily tested on Windows 11):**
-   - Download **`Gorilla-Setup.exe`** (`201,430,688` bytes, SHA-256: `60AF85269549B0390CF39C3DEB5EB21471F0B3C0AD135D6E00B5F98B84F58557`) from the [v1.22.0 Release](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0).
+1. **Install Gorilla Studio v1.22.1 (Windows 10 / 11 64-bit; primarily tested on Windows 11):**
+   - Download **`Gorilla-Setup.exe`** (`201,438,435` bytes, SHA-256: `19F8BD3FCDBD951BE1F5BFEADB1D9273C7D8F658CE04E2671AEE0D00A8CA939F`) from the [v1.22.1 Release](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.1).
 2. **Install Prerequisites (Checked Automatically in `Updates`):**
    - **Visual C++ v14 (x64) Runtime** (`vc_redist.x64.exe` from Microsoft if flagged missing).
    - **AuroraForge / Loader:** Download separately from [AuroraForge Releases](https://github.com/davegranlet/AuroraForge-Stable/releases) and place `dinput8.dll` + `Plugins\` in your WWE 2K26 folder (or use **Import Loader DLL**).

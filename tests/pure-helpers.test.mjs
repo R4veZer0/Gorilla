@@ -49,3 +49,40 @@ test('repository tracked files contain no binaries, dumps, or personal Steam IDs
     assert.equal(steamIdPattern.test(content), false, `Personal Steam ID found in ${rel}`);
   }
 });
+
+test('radInstallHelpers validates PE MZ headers, Start-Process args, and UAC 1223 errors', () => {
+  const os = require('node:os');
+  const {
+    isValidPeExecutable,
+    buildElevatedStartProcessCommand,
+    classifyRadInstallerError,
+  } = require(path.join(repoRoot, 'dist-electron', 'services', 'radInstallHelpers.js'));
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rad-test-'));
+  try {
+    const validExe = path.join(tmpDir, 'valid.exe');
+    const buf = Buffer.alloc(128, 0);
+    buf[0] = 0x4d;
+    buf[1] = 0x5a;
+    fs.writeFileSync(validExe, buf);
+    assert.equal(isValidPeExecutable(validExe).ok, true);
+
+    const badExe = path.join(tmpDir, 'bad.exe');
+    fs.writeFileSync(badExe, Buffer.from('not-an-exe-at-all-just-text-padding-more-than-64-bytes-long-1234567890'));
+    assert.equal(isValidPeExecutable(badExe).ok, false);
+
+    const cmdWithArgs = buildElevatedStartProcessCommand("C:\\it's\\RADTools.exe", ['/S', '/D=C:\\rad']);
+    assert.ok(cmdWithArgs.includes("Unblock-File -LiteralPath 'C:\\it''s\\RADTools.exe'"));
+    assert.ok(cmdWithArgs.includes("-ArgumentList '/S /D=C:\\rad'"));
+    assert.ok(cmdWithArgs.includes('-Verb RunAs -Wait -PassThru'));
+
+    const cmdNoArgs = buildElevatedStartProcessCommand('C:\\rad\\RADTools.exe', []);
+    assert.equal(cmdNoArgs.includes('-ArgumentList'), false);
+
+    const uacErr = classifyRadInstallerError({ code: 1223 }, 'C:\\rad');
+    assert.equal(uacErr.cancelled, true);
+    assert.ok(uacErr.message.includes('C:\\rad'));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

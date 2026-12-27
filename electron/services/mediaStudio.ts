@@ -1,7 +1,13 @@
 import * as fs from 'fs';
 import * as https from 'https';
 import * as path from 'path';
-import { execFileSync, spawn } from 'child_process';
+import { execFile, execFileSync, spawn } from 'child_process';
+import { promisify } from 'util';
+import {
+  buildElevatedStartProcessCommand,
+  classifyRadInstallerError,
+  isValidPeExecutable,
+} from './radInstallHelpers';
 import { app } from 'electron';
 import { SteamDiscoveryResult } from '../types';
 import { appendModTrafficLog, applyModsAndBake } from './modManager';
@@ -11,6 +17,7 @@ import {
   syncAuroraModManifest,
 } from './permanentUnlocker';
 
+const execFileAsync = promisify(execFile);
 const RAD_TOOLS_URL = 'https://www.radgametools.com/down/Bink/RADTools.exe';
 
 export interface CustomMusicTrack {
@@ -595,21 +602,60 @@ export async function ensureRadVideoTools(
   fs.mkdirSync(radDir, { recursive: true });
   const installerPath = path.join(radDir, 'RADTools.exe');
 
-  if (!fs.existsSync(installerPath)) {
+  let needsDownload = !fs.existsSync(installerPath);
+  if (!needsDownload) {
+    const preCheck = isValidPeExecutable(installerPath);
+    if (!preCheck.ok) {
+      fs.rmSync(installerPath, { force: true });
+      needsDownload = true;
+    }
+  }
+
+  if (needsDownload) {
     onProgress?.('Downloading official RAD Video Tools (RADTools.exe)...');
     await downloadFileWithRedirects(RAD_TOOLS_URL, installerPath);
   }
 
-  onProgress?.('Extracting RAD Video Tools silently into tools\\rad...');
+  const peCheck = isValidPeExecutable(installerPath);
+  if (!peCheck.ok) {
+    throw new Error(
+      `RADTools.exe is invalid (${peCheck.reason ?? 'unknown'}). Remove ${installerPath} and retry.`
+    );
+  }
+
+  onProgress?.('Requesting elevation (UAC) to install RAD Video Tools into tools\\rad...');
+  const psExe = path.join(
+    process.env.SystemRoot || 'C:\\Windows',
+    'System32',
+    'WindowsPowerShell',
+    'v1.0',
+    'powershell.exe'
+  );
+  const psCommand = buildElevatedStartProcessCommand(installerPath, ['/S', `/D=${radDir}`]);
+
   try {
-    execFileSync(installerPath, ['/S', `/D=${radDir}`], {
-      windowsHide: true,
-      timeout: 120000,
-    });
+    const { stdout } = await execFileAsync(
+      psExe,
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', psCommand],
+      { windowsHide: true, timeout: 180000 }
+    );
+    const trimmed = (stdout || '').trim();
+    const parsedExit = trimmed ? Number(trimmed.split(/\r?\n/).pop()?.trim()) : 0;
+    if (!Number.isNaN(parsedExit) && parsedExit !== 0) {
+      const classified = classifyRadInstallerError({ exitCode: parsedExit }, radDir);
+      throw new Error(classified.message);
+    }
   } catch (err) {
-    const e = err as { stderr?: Buffer | string; stdout?: Buffer | string; message?: string };
-    const detail = [e.stderr, e.stdout, e.message].filter(Boolean).join(' | ');
-    throw new Error(`RADTools.exe silent install failed: ${detail}`);
+    const e = err as { code?: number | string; stderr?: Buffer | string; message?: string };
+    const classified = classifyRadInstallerError(
+      {
+        code: e.code,
+        message: e.message,
+        stderr: e.stderr ? e.stderr.toString() : undefined,
+      },
+      radDir
+    );
+    throw new Error(classified.message);
   }
 
   const installed = resolveRadBinkCli();

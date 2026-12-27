@@ -3,6 +3,14 @@
 All notable changes to **Gorilla Studio** are documented in this file.
 Versioning aligns with **WWE 2K26 v1.22 (Steam Build `27225470`)** using SemVer (`1.22.0` -> `1.22.x`).
 
+## [1.22.1] - 2026-12-27
+
+### Fixed
+- **RAD Video Tools (`RADTools.exe`) Elevation / `EACCES` Fix:**
+  - Replaced bare `execFileSync` (`spawnSync`) in `electron/services/mediaStudio.ts` with an async elevated PowerShell `Start-Process -Verb RunAs -Wait -PassThru` launch (`electron/services/radInstallHelpers.ts`) because `RADTools.exe` embeds `requestedExecutionLevel="requireAdministrator"`.
+  - Added early installed-binary check (`resolveRadBinkCli`), PE `MZ` (`0x4D 0x5A`) executable validation with auto-redownload if truncated/corrupt, `Unblock-File` for `Zone.Identifier`, and clear error handling for UAC cancellation (Win32 `1223`) and non-zero exit codes.
+  - Custom Video Injection confirmed working locally after the fix.
+
 ## [1.22.0] - 2026-12-27
 
 ### Added

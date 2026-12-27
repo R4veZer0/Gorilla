@@ -1,6 +1,6 @@
 {
   "name": "gorilla-studio",
-  "version": "1.22.0",
+  "version": "1.22.1",
   "author": "Gorilla Studio",
   "description": "Gorilla - Private Offline Modding & Unlocker Studio for WWE 2K26",
   "main": "dist-electron/main.js",
