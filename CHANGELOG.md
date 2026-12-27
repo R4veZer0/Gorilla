@@ -3,11 +3,19 @@
 All notable changes to **Gorilla Studio** are documented in this file.
 Versioning aligns with **WWE 2K26 v1.22 (Steam Build `27225470`)** using SemVer (`1.22.0` -> `1.22.x`).
 
-## [Unreleased] (v1.23.0-dev)
+## [1.23.0] - 2026-12-27
+
+### Added
+- **Universal Read-Only Mod Compatibility Scanner (`Mods` Tab & `npm run scan:test-mods`):**
+  - Read-only streaming inspection for `.zip` (`yauzl`), `.7z`/`.rar` (via system `7z.exe`), loose folders, and standalone `.cak` archives with 3-tier verdict (**`Compatible (Pre-Flight)`**, **`Fixable / Review`**, **`Non-Compatible`**).
+  - Deep `.cak` FDIR inspection (`cak-reader.js`) detecting `_textures.tdb`, shared `.jsfb`/`.adefs` tables, duplicate/zero-byte entries, and filename-key recovery warnings.
+  - One-time cached **Stock Build `27225470` Path Index** (`321,236` paths across `15` stock `.cak` archives confirmed live) for cross-checking unknown virtual paths and `mods_override.cak` / multi-mod conflicts.
+  - Read-only **Tribute 26** (`.arenaprofile` CSV, `.propmaps` FlatBuffers `Asse`) & **BoothLab** (`.booth` JSON) sidecar metadata peek, README tool/filename-mismatch hints, pre-`2026-12-16` timestamp cue, and `UNMAPPED_LOOSE_ASSETS` loose-pack protection.
+  - **Safe Staging (`Strip & Stage Safe Parts`):** Unwraps nested folders, quarantines foreign `.dll`/`.exe`/`.ftrib`/`Plugins/` into `_quarantined/`, holds sidecars in `_sidecars/` and unmapped loose assets in `_unmapped/`, preserves exact `.cak` filenames with SHA-256 verification, and provides Enable/Disable/Remove rollback without touching `bakedfile*.cak` or `mods_override.cak`.
+  - **Runtime Verification & Crash-Bisect Loop:** Exhibition `last-launch.json` snapshot, loader log tail parser, PowerShell `Get-WinEvent` (`Event ID 1000`/`1001`, `0xc0000005`) crash detector, `Runtime Verified (Build 27225470)` / `Crashed / Needs Review` badges, and binary bisect (`Bisect Half`).
 
 ### Changed
-- **Licensing & Vendored Runtime:** Aligned project license to **`GPL-3.0-or-later`** (matching the vendored `26`-file Aurora Forge NT100 runtime subset in `electron/vendor/aurora-forge/`), moved `texconv.exe` handling to `build/bin/texconv.exe`, and removed the blanket `reference-schemas/` `extraResources` entry.
-- **Mod Compatibility Scanner (`v1.23` Slices 1–3):** Added read-only mod scanner (`.zip` via `yauzl`, `.7z`/`.rar` via system `7z.exe`, folders, deep `.cak` FDIR inspection, `.arenaprofile`/`.booth`/`.propmaps` sidecar peek, cached stock Build `27225470` path index, safe staging/quarantine, `UNMAPPED_LOOSE_ASSETS` checks, and Exhibition runtime verification + crash-bisect loop).
+- **License & Packaging Cleanup (`GPL-3.0-or-later`):** Aligned project license to **`GPL-3.0-or-later`**, vendored only the `26` unmodified Aurora Forge NT100 runtime `.js` modules (`~257.6 KB`) in `electron/vendor/aurora-forge/` (with verbatim `LICENSE` and `NOTICE.md`), moved `texconv.exe` (MIT DirectXTex) to `build/bin/`, and removed the blanket `reference-schemas/` `extraResources` entry (dropping `umbrella-app/` and unreferenced research/author-local scripts from packaged builds).
 
 ## [1.22.1] - 2026-12-27
 

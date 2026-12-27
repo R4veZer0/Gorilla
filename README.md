@@ -6,9 +6,9 @@
 
 **Offline Modding, Unlocker, Save Guard & Media Studio for WWE 2K26 (PC)**
 
-[![Version](https://img.shields.io/badge/Version-1.22.1-60CDFF?style=for-the-badge)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.1)
-[![WWE 2K26](https://img.shields.io/badge/WWE%202K26-v1.22%20%7C%20Build%2027225470-6CCB5F?style=for-the-badge)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.1)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.1)
+[![Version](https://img.shields.io/badge/Version-1.23.0-60CDFF?style=for-the-badge)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.23.0)
+[![WWE 2K26](https://img.shields.io/badge/WWE%202K26-v1.22%20%7C%20Build%2027225470-6CCB5F?style=for-the-badge)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.23.0)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.23.0)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=for-the-badge)](LICENSE)
 [![CI](https://github.com/R4veZer0/Gorilla/actions/workflows/ci.yml/badge.svg)](https://github.com/R4veZer0/Gorilla/actions/workflows/ci.yml)
 <br />
@@ -18,7 +18,7 @@
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Three.js](https://img.shields.io/badge/Three.js-0.187-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
 
-[Download v1.22.1 Installer](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.1) • [Wiki Documentation](https://github.com/R4veZer0/Gorilla/wiki) • [Roadmap](https://github.com/R4veZer0/Gorilla/wiki/Roadmap-and-Planned-Additions) • [Features](#-at-a-glance-features) • [Unlocker & Emulator](#-master-game-unlocker--local-server-emulator) • [Firewall Tasks](#-firewall-scheduled-tasks-gorilla_2k_block) • [Save Guard](#-full-save-guard-cas-universe--all-modes) • [Getting Started](#-getting-started--requirements) • [Troubleshooting](#-safety-rollback--troubleshooting)
+[Download v1.23.0 Installer](https://github.com/R4veZer0/Gorilla/releases/tag/v1.23.0) • [Wiki Documentation](https://github.com/R4veZer0/Gorilla/wiki) • [Roadmap](https://github.com/R4veZer0/Gorilla/wiki/Roadmap-and-Planned-Additions) • [Features](#-at-a-glance-features) • [Unlocker & Emulator](#-master-game-unlocker--local-server-emulator) • [Firewall Tasks](#-firewall-scheduled-tasks-gorilla_2k_block) • [Save Guard](#-full-save-guard-cas-universe--all-modes) • [Getting Started](#-getting-started--requirements) • [Troubleshooting](#-safety-rollback--troubleshooting)
 
 </div>
 
@@ -34,7 +34,7 @@ Gorilla Studio organizes every workflow into six dedicated tabs inside the deskt
 | Tab | Key Capabilities | Backend Services |
 | :--- | :--- | :--- |
 | **Home** | **Build ID Update Guard**, **Master Game Unlocker** (toggleable categories + **Make Unlocks Permanent** + Live RAM Attach), **Denuvo-Safe Offline Launcher** (`Gorilla_2K_Block` firewall + Steam Offline Mode), **Full Save Guard** (pinning, post-exit backups, SHA-256 verify, Steam-safe restore) | `unlockerService.ts`, `permanentUnlocker.ts`, `offlineGuard.ts`, `saveGuard.ts`, `processHook.ts` |
-| **Mods** | Drag-and-drop mod staging into `mods_override.cak` (Superstars, Attires, Arenas, Championships, GFX) + **Weapon Wheel & Ringside Carnage Builder** (6-slot custom wheel & breakable ringside PropSets) | `modManager.ts`, `weaponCarnageService.ts` |
+| **Mods** | **Mod Compatibility Scanner** (read-only `.zip`/`.7z`/`.rar`/`.cak`/folder pre-flight, deep `.cak` FDIR inspection, Tribute 26/BoothLab sidecar peek, Stock Build `27225470` Path Index, safe quarantine/staging, Exhibition runtime verification & crash-bisect), mod staging into `mods_override.cak`, **Weapon Wheel & Ringside Carnage Builder** | `modCompatibilityScanner.ts`, `cakInspector.ts`, `stockPathIndex.ts`, `modStagingService.ts`, `modRuntimeVerifier.ts`, `modManager.ts`, `weaponCarnageService.ts` |
 | **Images & AI Face** | **Local Server Emulator** (HTTP/HTTPS replay & capture for 2K endpoints), **Custom Image & Creation Suite Logo Injector** (`texconv.exe` PNG/JPG/DDS -> `BC7_UNORM`/`BC3_UNORM` for renders `Slot #9000+` & `WWEDesigns.jsfb`), **Folder Save Backup Manager** | `localServerEmulator.ts`, `imageStudio.ts`, `creationLogoInjector.ts`, `customImageBackupService.ts` |
 | **Music & Video** | **Custom Entrance Music** (FFmpeg -> `.wem` / `Custom_Music.pck`) + **Custom Entrance Video Injector** for all 5 screen channels (`Titantron.bk2`, `Stage.bk2`, `Banner.bk2`, `Barricade.bk2`, `Apron.bk2`) with auto-detected `.bk2` scaling & **16:9 Safe-Zone PNG Guide** | `mediaStudio.ts`, `VideoSafeZoneGuide.tsx` |
 | **3D & Wrestler Builder** | Indexes `bakedfile*.cak` via `oo2core_9_win64.dll`, decodes binary `.mcd` (v47) LOD 0 meshes & `.jmtl`/`.dds` textures into a live **Three.js** viewport, proportion sliders, **Send to Blender** (`.obj` + `.mtl` + `.dds`), and CAW Quick-Editor | `wrestlerBuilder.ts`, `oodleHelper.ts`, `WrestlerViewport3D.tsx` |
@@ -56,7 +56,7 @@ Gorilla Studio organizes every workflow into six dedicated tabs inside the deskt
 
 > [!WARNING]
 > **Known Issues / Verification Status:**
-> - **Third-Party Mod Loading (`Needs Fixing / Unverified`):** Third-party `.cak` mods (e.g., Pro Wrestling Mods packages), custom music `.pck` packs, and AuroraForge `3.9.14` (`wwe26-loader 1.79`) runtime mounting are currently **`Needs Fixing / Unverified`** on WWE 2K26 Build `27225470`. Gorilla's green loader badge checks **file presence only** (`dinput8.dll`, `Plugins\`, `mods\mods_override.cak`), not runtime injection; earlier post-Build `27225470` attempts hit **`0xc0000005` memory access violations** with incompatible loader files, and Pro Wrestling Mods / CakeHook compatibility on Build `27225470` remains unverified.
+> - **Third-Party Mod Loading (`Scanner & Pre-Flight Shipped (v1.23.0) • Live Exhibition Mounting Pending Verified Clean .cak`):** Gorilla `v1.23.0` ships the read-only **Mod Compatibility Scanner**, deep `.cak` FDIR inspection, Stock Build `27225470` Path Index, safe staging/quarantine, and Exhibition runtime verification/crash-bisect loop. However, third-party `.cak` runtime mounting with AuroraForge `3.9.14` (`wwe26-loader 1.79`), Pro Wrestling Mods packages, and custom music `.pck` packs still awaits a verified clean Exhibition test on Build `27225470` following earlier `0xc0000005` memory access violations. Gorilla's green loader badge checks **file presence only** (`dinput8.dll`, `Plugins\`, `mods\mods_override.cak`), not runtime injection.
 > - **Master Game Unlocker (`Implemented (v1.22)`):** Category toggles, Live RAM Attach, and permanent `.jsfb` / ChaCha20 baking into `mods_override.cak` are implemented in v1.22.0 (in-game mounting of `mods_override.cak` depends on your external loader setup).
 > - **Local Server Emulator (`Unverified / Pending Live Test`):** Implemented in code; local baseline checks confirmed TCP port `443` has no existing `LISTENING` socket (`Get-NetTCPConnection -LocalPort 443 -State Listen`) and `hosts` has zero active non-comment entries (no confirmed emulator failures yet), pending an isolated offline Exhibition smoke test.
 > - Gorilla Studio's own launcher utilities (**Firewall Scheduled Tasks**, **Full Save Guard**) are verified and distinct from third-party runtime mod injection.
@@ -120,8 +120,8 @@ Routine save zips stay fast (~12 MB) by **excluding** local caches/telemetry and
 
 ## 🚀 Getting Started & Requirements
 
-1. **Install Gorilla Studio v1.22.1 (Windows 10 / 11 64-bit; primarily tested on Windows 11):**
-   - Download **`Gorilla-Setup.exe`** (`201,438,435` bytes, SHA-256: `19F8BD3FCDBD951BE1F5BFEADB1D9273C7D8F658CE04E2671AEE0D00A8CA939F`) from the [v1.22.1 Release](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.1).
+1. **Install Gorilla Studio v1.23.0 (Windows 10 / 11 64-bit; primarily tested on Windows 11):**
+   - Download **`Gorilla-Setup.exe`** (`199,434,608` bytes, SHA-256: `C9B53E8F7D315DD9DE48EC822BDFCCA8EC89D47463FDC0FA6E60CB357DC846EE`) from the [v1.23.0 Release](https://github.com/R4veZer0/Gorilla/releases/tag/v1.23.0).
 2. **Install Prerequisites (Checked Automatically in `Updates`):**
    - **Visual C++ v14 (x64) Runtime** (`vc_redist.x64.exe` from Microsoft if flagged missing).
    - **AuroraForge / Loader:** Download separately from [AuroraForge Releases](https://github.com/davegranlet/AuroraForge-Stable/releases) and place `dinput8.dll` + `Plugins\` in your WWE 2K26 folder (or use **Import Loader DLL**).
