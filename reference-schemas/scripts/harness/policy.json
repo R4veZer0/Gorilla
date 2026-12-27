@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "ownerTokenPatterns": [
-    "**/WWE 2K26/**",
-    "**/HideCtrlData.hidelink.jsfb"
-  ],
-  "maxSnapshotBytes": 536870912,
-  "maxDirectorySnapshotBytes": 2147483648
-}

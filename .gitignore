@@ -34,6 +34,7 @@ blender-exports/
 extracted/
 dumps/
 game-dumps/
+reference-schemas/
 
 # OS & Editor Noise
 .DS_Store

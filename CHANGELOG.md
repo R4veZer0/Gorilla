@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to **Gorilla Studio** are documented in this file.
+Versioning aligns with **WWE 2K26 v1.22 (Steam Build `27225470`)** using SemVer (`1.22.0` -> `1.22.x`).
+
+## [1.22.0] - 2026-12-27
+
+### Added
+- **Full Save Guard (CAS, Universe & All Modes):**
+  - Atomic zipping of the full `<Steam>\userdata\<SteamID>\3717070\` directory (`remote\`, numeric root metadata files, and `remotecache.vdf`) with an embedded `backup-manifest.json` containing per-file `SHA-256` hashes.
+  - Automatic **Before Launch** (`pre-launch`) and **After Game Exit** (`post-exit`, ~3.5s flush delay) backups, plus mid-write refusal while `WWE2K26_x64.exe` is running.
+  - **Pinned / Locked Snapshots** (`backups\pinned\`) protected from the `15`-backup rolling limit, optional **Secondary Mirror Folder**, and **Backup History & Verify** drawer (**Verify Integrity**, **Open Folder**, **Export Zip**).
+  - **Steam-Safe Restore** with `WWE2K26_x64.exe` / `steam.exe` checks, **Close Steam & Restore**, temp SHA-256 verification, unpruned `pre-restore` snapshot, and clean `3717070\` replacement.
+  - Explicit exclusion of `%LOCALAPPDATA%\WWE 2K26\` caches (`PreBakeCache.bin`, `PrebakeCacheFileRegistry_*.bin`, `PrebakeCacheTextureDb_*.bin`, `shaders\`, `promos\`, `ResourceSync\`, `CrashReporter\`) from routine save zips, with an optional one-time **Copy ResourceSync Cache** action.
+- **Single-Group Firewall Automation (`Gorilla_2K_Block`):**
+  - One-time elevated PowerShell setup registering `\Gorilla\Block2K` and `\Gorilla\Unblock2K` (`NT AUTHORITY\SYSTEM` running `C:\Windows\System32\netsh.exe`) so Go Offline / Go Online toggles run without repeated UAC prompts.
+- **Master Game Unlocker & Local Server Emulator:**
+  - Toggleable offline unlock categories with Live RAM Attach and **Make Unlocks Permanent** (`CharProfileTable.jsfb`, ChaCha20-encrypted `HideCtrlData.hidelink.jsfb`, and CAS/Orion/Shop/LockerCode `.jsfb` tables into `mods_override.cak`).
+  - Local HTTP/HTTPS replay & live capture emulator with automatic restoration of `_VanillaCaptureBackup`, `hosts`, temporary Root CA, and offline firewall state on stop.
+- **Creation, Media & 3D Tools:**
+  - Mod staging + **Weapon Wheel & Ringside Carnage Builder**, **Custom Image & Creation Suite Logo Injector** (`texconv.exe`), **Custom Entrance Music** (`Custom_Music.pck`), **5-Channel Custom Entrance Video Injector** with **16:9 Safe-Zone PNG Guide**, **3D & Wrestler Builder** (Three.js + Blender export), and **System Requirements & Setup** auto-detection.
+- **Documentation & Licensing:**
+  - Added MIT `LICENSE`, `README.md`, `CHANGELOG.md`, and 15-page GitHub Wiki.
+
+### Fixed
+- **AuroraForge 3.9.14 / ForgeHook Loader Detection:** Restricted `DataCtrlLink.log` checks strictly to legacy `AuroraForge.CAKModLoader.ftrib`; newer ForgeHook / `wwe26-loader 1.79` installs now display **`Loader active — Ready to mount mods_override.cak`** cleanly.
+- **Steam Account Discovery:** Prioritized `HKCU\Software\Valve\Steam` (`SteamPath`) with `HKLM\SOFTWARE\WOW6432Node\Valve\Steam` (`InstallPath`) fallback and sorted `userdata\*\3717070\` by newest `mtime`.
