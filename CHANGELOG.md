@@ -23,5 +23,8 @@ Versioning aligns with **WWE 2K26 v1.22 (Steam Build `27225470`)** using SemVer 
   - Added MIT `LICENSE`, `README.md`, `CHANGELOG.md`, and 15-page GitHub Wiki.
 
 ### Fixed
-- **AuroraForge 3.9.14 / ForgeHook Loader Detection:** Restricted `DataCtrlLink.log` checks strictly to legacy `AuroraForge.CAKModLoader.ftrib`; newer ForgeHook / `wwe26-loader 1.79` installs now display **`Loader active — Ready to mount mods_override.cak`** cleanly.
+- **AuroraForge 3.9.14 / ForgeHook Loader Detection:** Restricted `DataCtrlLink.log` checks strictly to legacy `AuroraForge.CAKModLoader.ftrib`; newer ForgeHook / `wwe26-loader 1.79` installs now display **`Loader active — Ready to mount mods_override.cak`** based on disk file presence (`dinput8.dll`, `Plugins\`, `mods\mods_override.cak`).
 - **Steam Account Discovery:** Prioritized `HKCU\Software\Valve\Steam` (`SteamPath`) with `HKLM\SOFTWARE\WOW6432Node\Valve\Steam` (`InstallPath`) fallback and sorted `userdata\*\3717070\` by newest `mtime`.
+
+### Known Issues / Needs Fixing
+- **Third-Party Mod Loading (`Needs Fixing / Unverified`):** Runtime mod mounting with **AuroraForge `3.9.14` (`wwe26-loader 1.79`)**, **Pro Wrestling Mods `.cak`** packages, and **custom music `.pck`** packs on **WWE 2K26 Build `27225470`** is currently **unverified / needs fixing** following earlier **`0xc0000005` memory access violations** with incompatible loader files. Gorilla's loader badge checks file presence only and does not confirm in-game runtime injection.

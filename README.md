@@ -50,9 +50,15 @@ Gorilla Studio organizes every workflow into six dedicated tabs inside the deskt
 2. **Make Unlocks Permanent (`permanentUnlocker.ts`):**
    - Extracts fresh stock `.jsfb` tables from your local `bakedfile*.cak` archives in patch priority order using `oo2core_9_win64.dll`.
    - Patches `Roster/CharProfileTable.jsfb`, ChaCha20-encrypted `Hide/HideCtrlData.hidelink.jsfb`, and CAS/Orion/Shop/LockerCode tables (`cas/licenseditemtable.jsfb`, `orion/caspartsregistry/*.jsfb`, `orion/rewards/orionlockercoderewards.jsfb`, `orion/shop/shopitems.jsfb`) via `jsfbLib` (`verifyRefs`), then bakes them cleanly into `<GameDir>\mods\mods_override.cak`.
-3. **Loader & ForgeHook Status Detection:**
+3. **Loader & ForgeHook Status Detection *(File-Presence Check Only)*:**
    - Gorilla case-insensitively checks `<GameDir>\dinput8.dll`, `<GameDir>\Plugins\`, and `<GameDir>\mods\mods_override.cak`.
-   - **`DataCtrlLink.log` is only required for legacy `AuroraForge.CAKModLoader.ftrib` installs.** For newer **AuroraForge 3.9.14 / `wwe26-loader 1.79` (ForgeHook)** setups without `.ftrib`, Gorilla reads `forgehook-runtime_log.txt` / `cakehook-log.txt` or reports **`Loader active — Ready to mount mods_override.cak`** directly. If `dinput8.dll` is missing, it shows **`Loader DLL missing — see setup steps below`**.
+   - **`DataCtrlLink.log` is only required for legacy `AuroraForge.CAKModLoader.ftrib` installs.** For newer **AuroraForge 3.9.14 / `wwe26-loader 1.79` (ForgeHook)** setups without `.ftrib`, Gorilla reads `forgehook-runtime_log.txt` / `cakehook-log.txt` or reports **`Loader active — Ready to mount mods_override.cak`** based on **file presence on disk**, not confirmed runtime injection. If `dinput8.dll` is missing, it shows **`Loader DLL missing — see setup steps below`**.
+
+> [!WARNING]
+> **Known Issues / Needs Fixing — Third-Party Mod Loading (`Needs Fixing / Unverified`):**
+> - **Third-party `.cak` mods (e.g., Pro Wrestling Mods packages), custom music `.pck` packs, and AuroraForge `3.9.14` (`wwe26-loader 1.79`) runtime mounting are currently `Needs Fixing / Unverified` on WWE 2K26 Build `27225470`.**
+> - Earlier post-Build `27225470` attempts hit **`0xc0000005` memory access violations** with incompatible loader files, and third-party Pro Wrestling Mods / CakeHook runtime compatibility on Build `27225470` has not yet been confirmed in-game.
+> - Gorilla Studio's own launcher utilities (**Firewall Scheduled Tasks**, **Full Save Guard**, and **Local Server Emulator** UI/cleanup) are distinct from third-party runtime mod injection.
 
 ### How the Local Server Emulator Works (`localServerEmulator.ts`)
 - **Purpose:** Provides a local HTTP/HTTPS replay & capture server for WWE 2K26 endpoints (`my.2k.com`, `api.2kcoretech.online`, `peg-26.wwe.2kgames.net`, `gs-26.wwe.2kgames.net`, `ugc.2k.com`, `images.wwe2k.com`, etc.) so custom image uploads and offline requests can be captured or replayed locally.
