@@ -42,9 +42,10 @@ test('repository tracked files contain no binaries, dumps, or personal Steam IDs
     assert.equal(forbiddenDir.test(rel), false, `Forbidden directory tracked: ${rel}`);
   }
 
+  const steamIdPattern = new RegExp(['10123', '9670'].join(''));
   for (const rel of tracked) {
     if (!/\.(ts|tsx|js|jsx|mjs|cjs|json|md|txt|yml|yaml)$/i.test(rel)) continue;
     const content = fs.readFileSync(path.join(repoRoot, rel), 'utf8');
-    assert.equal(content.includes('101239670'), false, `Personal Steam ID found in ${rel}`);
+    assert.equal(steamIdPattern.test(content), false, `Personal Steam ID found in ${rel}`);
   }
 });
