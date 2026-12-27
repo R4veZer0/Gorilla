@@ -41,6 +41,7 @@ export const ModCompatibilityScannerCard: React.FC = () => {
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [cleanExitConfirmed, setCleanExitConfirmed] = useState(false);
   const [runtimeResult, setRuntimeResult] = useState<RuntimeVerificationResult | null>(null);
+  const [snapshotBanner, setSnapshotBanner] = useState<{ ok: boolean; text: string } | null>(null);
   const [evidenceOpen, setEvidenceOpen] = useState(true);
 
   useEffect(() => {
@@ -158,11 +159,15 @@ export const ModCompatibilityScannerCard: React.FC = () => {
   const handleStartTestSnapshot = async () => {
     setVerifyBusy(true);
     setStatusMsg(null);
+    setSnapshotBanner(null);
     try {
       const res = await window.gorilla.startTestSnapshot();
+      setSnapshotBanner({ ok: res.ok, text: res.message });
       setStatusMsg({ ok: res.ok, text: res.message });
     } catch (err) {
-      setStatusMsg({ ok: false, text: `Snapshot failed: ${(err as Error).message}` });
+      const msg = `Snapshot failed: ${(err as Error).message}`;
+      setSnapshotBanner({ ok: false, text: msg });
+      setStatusMsg({ ok: false, text: msg });
     } finally {
       setVerifyBusy(false);
     }
@@ -489,7 +494,7 @@ export const ModCompatibilityScannerCard: React.FC = () => {
               onClick={handleStartTestSnapshot}
               className="px-3 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.12] border border-white/[0.1] text-white text-xs font-medium disabled:opacity-50"
             >
-              Start Test Snapshot (Exhibition)
+              {verifyBusy ? 'Saving...' : 'Start Test Snapshot (Exhibition)'}
             </button>
             <button
               type="button"
@@ -501,6 +506,18 @@ export const ModCompatibilityScannerCard: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {snapshotBanner && (
+          <div
+            className={`p-2.5 rounded-xl border text-xs ${
+              snapshotBanner.ok
+                ? 'bg-[#6CCB5F]/10 border-[#6CCB5F]/30 text-[#6CCB5F]'
+                : 'bg-red-500/10 border-red-500/30 text-red-300'
+            }`}
+          >
+            {snapshotBanner.text}
+          </div>
+        )}
 
         {runtimeResult && (
           <div

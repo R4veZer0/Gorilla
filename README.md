@@ -56,7 +56,7 @@ Gorilla Studio organizes every workflow into six dedicated tabs inside the deskt
 
 > [!WARNING]
 > **Known Issues / Verification Status:**
-> - **Third-Party Mod Loading (`Scanner & Pre-Flight Shipped (v1.23.0) • Live Exhibition Mounting Pending Verified Clean .cak`):** Gorilla `v1.23.0` ships the read-only **Mod Compatibility Scanner**, deep `.cak` FDIR inspection, Stock Build `27225470` Path Index, safe staging/quarantine, and Exhibition runtime verification/crash-bisect loop. However, third-party `.cak` runtime mounting with AuroraForge `3.9.14` (`wwe26-loader 1.79`), Pro Wrestling Mods packages, and custom music `.pck` packs still awaits a verified clean Exhibition test on Build `27225470` following earlier `0xc0000005` memory access violations. Gorilla's green loader badge checks **file presence only** (`dinput8.dll`, `Plugins\`, `mods\mods_override.cak`), not runtime injection.
+> - **Third-Party Mod Loading (`Verified Live (ForgeHook mounted RedWolf_TheRock30YearsGFX.cak in slot 16 alongside mods_override.cak on Build 27225470)`):** `RedWolf_TheRock30YearsGFX.cak` (staged via Gorilla from `RedWolf_TheRock30YearsGFX.zip`) mounted cleanly under ForgeHook (`ACCEPTED CAK mods_override.cak (registry slot 15)` + `ACCEPTED CAK RedWolf_TheRock30YearsGFX.cak (registry slot 16)` in `forgehook_game_archives.txt`). Note that Gorilla's green loader badge checks **file presence on disk** (`dinput8.dll`, `Plugins\`, `mods\mods_override.cak`), while individual `.cak` / `.pck` packs should still be pre-flight scanned and tested in Exhibition Mode first.
 > - **Master Game Unlocker (`Implemented (v1.22)`):** Category toggles, Live RAM Attach, and permanent `.jsfb` / ChaCha20 baking into `mods_override.cak` are implemented in v1.22.0 (in-game mounting of `mods_override.cak` depends on your external loader setup).
 > - **Local Server Emulator (`Unverified / Pending Live Test`):** Implemented in code; local baseline checks confirmed TCP port `443` has no existing `LISTENING` socket (`Get-NetTCPConnection -LocalPort 443 -State Listen`) and `hosts` has zero active non-comment entries (no confirmed emulator failures yet), pending an isolated offline Exhibition smoke test.
 > - Gorilla Studio's own launcher utilities (**Firewall Scheduled Tasks**, **Full Save Guard**) are verified and distinct from third-party runtime mod injection.
@@ -121,7 +121,7 @@ Routine save zips stay fast (~12 MB) by **excluding** local caches/telemetry and
 ## 🚀 Getting Started & Requirements
 
 1. **Install Gorilla Studio v1.23.0 (Windows 10 / 11 64-bit; primarily tested on Windows 11):**
-   - Download **`Gorilla-Setup.exe`** (`199,434,608` bytes, SHA-256: `C9B53E8F7D315DD9DE48EC822BDFCCA8EC89D47463FDC0FA6E60CB357DC846EE`) from the [v1.23.0 Release](https://github.com/R4veZer0/Gorilla/releases/tag/v1.23.0).
+   - Download **`Gorilla-Setup.exe`** (`199,434,739` bytes, SHA-256: `431DC2E390BEEC34060B024B91CF8218164551121F7C40F1E01AC3BFFA7E3CDE`) from the [v1.23.0 Release](https://github.com/R4veZer0/Gorilla/releases/tag/v1.23.0).
 2. **Install Prerequisites (Checked Automatically in `Updates`):**
    - **Visual C++ v14 (x64) Runtime** (`vc_redist.x64.exe` from Microsoft if flagged missing).
    - **AuroraForge / Loader:** Download separately from [AuroraForge Releases](https://github.com/davegranlet/AuroraForge-Stable/releases) and place `dinput8.dll` + `Plugins\` in your WWE 2K26 folder (or use **Import Loader DLL**).

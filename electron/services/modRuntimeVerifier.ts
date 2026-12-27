@@ -138,7 +138,10 @@ export function parseLoaderLogTail(
     }
 
     const cakMatches = trimmed.match(/[A-Za-z0-9_.-]+\.cak/gi);
-    if (cakMatches && /mounted|accepted|committed|prepared|loaded/i.test(trimmed)) {
+    if (
+      cakMatches &&
+      (/mounted|accepted|committed|prepared|loaded|acceptedMods=/i.test(trimmed))
+    ) {
       for (const c of cakMatches) mountedCaks.add(c);
       matchedLines.push(`${logName}: ${trimmed}`);
     }
@@ -263,53 +266,61 @@ export function evaluateLaunchOutcome(opts: {
 export function startTestSnapshot(
   gameDir: string | null,
   buildId: string | null
-): ActionResult<{ snapshotPath: string }> {
-  const staged = listStagedMods();
-  const enabledMods = staged.filter((m) => m.enabled);
-  const newlyEnabledModIds = enabledMods
-    .filter((m) => m.runtimeStatus !== 'runtime-verified')
-    .map((m) => m.id);
+): ActionResult<{ snapshotPath: string; snapshotAt: string; enabledCount: number }> {
+  try {
+    const staged = listStagedMods();
+    const enabledMods = staged.filter((m) => m.enabled);
+    const newlyEnabledModIds = enabledMods
+      .filter((m) => m.runtimeStatus !== 'runtime-verified')
+      .map((m) => m.id);
 
-  const loaderFiles: Array<{ path: string; sha256: string }> = [];
-  if (gameDir && fs.existsSync(gameDir)) {
-    const dinput = path.join(gameDir, 'dinput8.dll');
-    if (fs.existsSync(dinput)) {
-      loaderFiles.push({ path: 'dinput8.dll', sha256: sha256File(dinput) });
-    }
-    const pluginsDir = path.join(gameDir, 'Plugins');
-    if (fs.existsSync(pluginsDir)) {
-      for (const f of fs.readdirSync(pluginsDir, { withFileTypes: true })) {
-        if (f.isFile() && /\.(dll|dlp|ftrib|asi)$/i.test(f.name)) {
-          loaderFiles.push({
-            path: `Plugins/${f.name}`,
-            sha256: sha256File(path.join(pluginsDir, f.name)),
-          });
+    const loaderFiles: Array<{ path: string; sha256: string }> = [];
+    if (gameDir && fs.existsSync(gameDir)) {
+      const dinput = path.join(gameDir, 'dinput8.dll');
+      if (fs.existsSync(dinput)) {
+        loaderFiles.push({ path: 'dinput8.dll', sha256: sha256File(dinput) });
+      }
+      const pluginsDir = path.join(gameDir, 'Plugins');
+      if (fs.existsSync(pluginsDir)) {
+        for (const f of fs.readdirSync(pluginsDir, { withFileTypes: true })) {
+          if (f.isFile() && /\.(dll|dlp|ftrib|asi)$/i.test(f.name)) {
+            loaderFiles.push({
+              path: `Plugins/${f.name}`,
+              sha256: sha256File(path.join(pluginsDir, f.name)),
+            });
+          }
         }
       }
     }
+
+    const snapshotAt = new Date().toISOString();
+    const snapshot: LaunchSnapshot = {
+      version: 1,
+      snapshotAt,
+      buildId: buildId ?? '27225470',
+      enabledMods: enabledMods.map((m) => ({
+        id: m.id,
+        originalFilename: m.originalFilename,
+        cakFiles: m.cakFiles,
+        sha256: m.sha256,
+      })),
+      newlyEnabledModIds,
+      loaderFiles,
+    };
+
+    const outPath = getLastLaunchSnapshotPath();
+    fs.writeFileSync(outPath, JSON.stringify(snapshot, null, 2), 'utf8');
+    return {
+      ok: true,
+      message: `Snapshot saved at ${new Date(snapshotAt).toLocaleTimeString()} • ${enabledMods.length} active staged mod(s) tracked — launch WWE 2K26 offline in Exhibition Mode now.`,
+      data: { snapshotPath: outPath, snapshotAt, enabledCount: enabledMods.length },
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      message: `Could not save test snapshot: ${(err as Error).message}`,
+    };
   }
-
-  const snapshot: LaunchSnapshot = {
-    version: 1,
-    snapshotAt: new Date().toISOString(),
-    buildId: buildId ?? '27225470',
-    enabledMods: enabledMods.map((m) => ({
-      id: m.id,
-      originalFilename: m.originalFilename,
-      cakFiles: m.cakFiles,
-      sha256: m.sha256,
-    })),
-    newlyEnabledModIds,
-    loaderFiles,
-  };
-
-  const outPath = getLastLaunchSnapshotPath();
-  fs.writeFileSync(outPath, JSON.stringify(snapshot, null, 2), 'utf8');
-  return {
-    ok: true,
-    message: `Test snapshot recorded (${enabledMods.length} enabled mod(s), ${newlyEnabledModIds.length} unverified). Launch Exhibition offline now.`,
-    data: { snapshotPath: outPath },
-  };
 }
 
 async function queryEventViewerCrashes(snapshotIso: string): Promise<ParsedCrashEvent | null> {
