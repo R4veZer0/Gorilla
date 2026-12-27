@@ -9,6 +9,7 @@
 [![Version](https://img.shields.io/badge/Version-1.22.0-60CDFF?style=for-the-badge)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0)
 [![WWE 2K26](https://img.shields.io/badge/WWE%202K26-v1.22%20%7C%20Build%2027225470-6CCB5F?style=for-the-badge)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2011%20x64-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 <br />
 [![Electron](https://img.shields.io/badge/Electron-33-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -162,9 +163,11 @@ npm install
 
 ---
 
-## 📜 Disclaimer & Credits
+## 📜 License, Disclaimer & Credits
 
+- **License:** Released under the [MIT License](LICENSE) (`Copyright (c) 2026 R4veZer0`).
 - **Author:** Created by **R4veZer0** • Supported by **Antigravity**
+- **External Loader:** **AuroraForge** is a separate external project ([AuroraForge Releases](https://github.com/davegranlet/AuroraForge-Stable/releases)) and is not bundled in this repository.
 - **Icon Attribution:** Gorilla icons created by [egorpolyakov - Flaticon](https://www.flaticon.com/free-icons/gorilla)
 - **Third-Party Tools & Licenses:** See [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) and [build/licenses/GPL-3.0.txt](build/licenses/GPL-3.0.txt) (FFmpeg, DirectXTex `texconv`, Electron).
 - **No Affiliation:** Unofficial fan-made modding utility with no affiliation with Take-Two Interactive, 2K, Visual Concepts, or WWE.
