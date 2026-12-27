@@ -46,7 +46,7 @@ Download **`Gorilla-Setup.exe`** from the [v1.23.0 Release](https://github.com/R
 
 | File | Size | SHA-256 |
 | :--- | :--- | :--- |
-| `Gorilla-Setup.exe` | `199,434,739` bytes (`~190.2 MiB`) | `431DC2E390BEEC34060B024B91CF8218164551121F7C40F1E01AC3BFFA7E3CDE` |
+| `Gorilla-Setup.exe` | `199,434,778` bytes (`~190.2 MiB`) | `25B8F0773313995CD1F16E89B01D3699D8FE1F451B087DDE3F3C6F0BF9525D51` |
 
 Verify the installer hash in PowerShell before running:
 
