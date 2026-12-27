@@ -9,6 +9,7 @@
     "build": "tsc && vite build && tsc -p tsconfig.node.json",
     "start": "npm run build && electron .",
     "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs",
     "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && tsc -p tsconfig.node.json && electron .\"",
     "electron:build": "npm run build && electron-builder --win portable",
     "electron:installer": "npm run build && electron-builder --win nsis"
