@@ -39,7 +39,15 @@ import {
   togglePinBackup,
   verifyBackupIntegrity,
 } from './services/saveGuard';
-import { scanModInput } from './services/modCompatibilityScanner';
+import { detect7ZipExe, scanModInput } from './services/modCompatibilityScanner';
+import { buildStockPathIndex, getStockIndexStatus } from './services/stockPathIndex';
+import {
+  disableStagedMod,
+  enableStagedMod,
+  listStagedMods,
+  removeStagedMod,
+  stripAndStageMod,
+} from './services/modStagingService';
 import {
   attachLiveUnlockerToPid,
   evaluateBuildGuard,
@@ -1222,10 +1230,12 @@ function registerIpcHandlers(): void {
   });
 
   ipcMain.handle('mod-scanner:scan-path', async (_event, targetPath: string) => {
-    return scanModInput(targetPath);
+    const discovery = await getDiscovery();
+    return scanModInput(targetPath, { gameDir: discovery.gameInstallPath });
   });
 
   ipcMain.handle('mod-scanner:scan-folder', async (_event, mode: 'archive' | 'folder' = 'archive') => {
+    const discovery = await getDiscovery();
     const props: Array<'openFile' | 'openDirectory'> =
       mode === 'folder' ? ['openDirectory'] : ['openFile'];
     const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow!, {
@@ -1239,7 +1249,7 @@ function registerIpcHandlers(): void {
     if (canceled || !filePaths[0]) {
       return { canceled: true };
     }
-    const report = await scanModInput(filePaths[0]);
+    const report = await scanModInput(filePaths[0], { gameDir: discovery.gameInstallPath });
     return { canceled: false, report };
   });
 
@@ -1248,6 +1258,57 @@ function registerIpcHandlers(): void {
     fs.mkdirSync(path.join(testModsDir, 'incoming'), { recursive: true });
     await shell.openPath(testModsDir);
     return { ok: true, message: `Opened ${testModsDir}` };
+  });
+
+  ipcMain.handle('mod-scanner:get-stock-index-status', async () => {
+    return getStockIndexStatus();
+  });
+
+  ipcMain.handle('mod-scanner:build-stock-index', async () => {
+    const discovery = await getDiscovery();
+    try {
+      const status = buildStockPathIndex(discovery.gameInstallPath, discovery.buildId);
+      return {
+        ok: true,
+        message: `Indexed ${status.indexedPathsCount} stock paths (${status.archiveCount} archives).`,
+        data: status,
+        status,
+      };
+    } catch (err) {
+      const status = getStockIndexStatus();
+      return {
+        ok: false,
+        message: `Failed to build stock index: ${(err as Error).message}`,
+        status,
+      };
+    }
+  });
+
+  ipcMain.handle('mod-scanner:list-staged-mods', async () => {
+    return listStagedMods();
+  });
+
+  ipcMain.handle('mod-scanner:stage-safe-mod', async (_event, targetPath: string) => {
+    const discovery = await getDiscovery();
+    const report = await scanModInput(targetPath, { gameDir: discovery.gameInstallPath });
+    const res = await stripAndStageMod(targetPath, report, detect7ZipExe());
+    return { ...res, staged: listStagedMods() };
+  });
+
+  ipcMain.handle('mod-scanner:enable-staged-mod', async (_event, id: string) => {
+    const discovery = await getDiscovery();
+    const res = enableStagedMod(id, discovery.gameInstallPath);
+    return { ...res, staged: listStagedMods() };
+  });
+
+  ipcMain.handle('mod-scanner:disable-staged-mod', async (_event, id: string) => {
+    const res = disableStagedMod(id);
+    return { ...res, staged: listStagedMods() };
+  });
+
+  ipcMain.handle('mod-scanner:remove-staged-mod', async (_event, id: string) => {
+    const res = removeStagedMod(id);
+    return { ...res, staged: listStagedMods() };
   });
 
   ipcMain.handle(

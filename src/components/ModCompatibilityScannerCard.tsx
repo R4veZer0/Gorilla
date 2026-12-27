@@ -1,16 +1,20 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Database,
   FileSearch,
   FolderOpen,
+  Layers,
   Loader2,
+  PackageCheck,
   ShieldAlert,
+  Trash2,
   XCircle,
 } from 'lucide-react';
-import { ModScanReport } from '../types/gorilla';
+import { ModScanReport, StagedModManifest, StockIndexStatus } from '../types/gorilla';
 
 function formatBytes(bytes: number): string {
   if (!bytes || bytes <= 0) return '0 B';
@@ -21,20 +25,35 @@ function formatBytes(bytes: number): string {
 
 export const ModCompatibilityScannerCard: React.FC = () => {
   const [scanning, setScanning] = useState(false);
+  const [stagingBusy, setStagingBusy] = useState(false);
+  const [indexBusy, setIndexBusy] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [report, setReport] = useState<ModScanReport | null>(null);
   const [whyOpen, setWhyOpen] = useState(true);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [stockIndex, setStockIndex] = useState<StockIndexStatus | null>(null);
+  const [stagedMods, setStagedMods] = useState<StagedModManifest[]>([]);
+
+  useEffect(() => {
+    window.gorilla
+      .getStockIndexStatus()
+      .then((s) => setStockIndex(s))
+      .catch(() => {});
+    window.gorilla
+      .listStagedMods()
+      .then((list) => setStagedMods(list))
+      .catch(() => {});
+  }, []);
 
   const runScan = async (targetPath: string) => {
     setScanning(true);
-    setErrorMsg(null);
+    setStatusMsg(null);
     try {
       const res = await window.gorilla.scanModPath(targetPath);
       setReport(res);
       setWhyOpen(true);
     } catch (err) {
-      setErrorMsg(`Scan failed: ${(err as Error).message}`);
+      setStatusMsg({ ok: false, text: `Scan failed: ${(err as Error).message}` });
     } finally {
       setScanning(false);
     }
@@ -42,7 +61,7 @@ export const ModCompatibilityScannerCard: React.FC = () => {
 
   const handleBrowse = async (mode: 'archive' | 'folder') => {
     setScanning(true);
-    setErrorMsg(null);
+    setStatusMsg(null);
     try {
       const res = await window.gorilla.scanModDialog(mode);
       if (!res.canceled && res.report) {
@@ -50,7 +69,7 @@ export const ModCompatibilityScannerCard: React.FC = () => {
         setWhyOpen(true);
       }
     } catch (err) {
-      setErrorMsg(`Scan failed: ${(err as Error).message}`);
+      setStatusMsg({ ok: false, text: `Scan failed: ${(err as Error).message}` });
     } finally {
       setScanning(false);
     }
@@ -68,12 +87,78 @@ export const ModCompatibilityScannerCard: React.FC = () => {
     }
   };
 
+  const handleBuildIndex = async () => {
+    setIndexBusy(true);
+    setStatusMsg(null);
+    try {
+      const res = await window.gorilla.buildStockIndex();
+      setStockIndex(res.status);
+      setStatusMsg({ ok: res.ok, text: res.message });
+    } catch (err) {
+      setStatusMsg({ ok: false, text: `Index failed: ${(err as Error).message}` });
+    } finally {
+      setIndexBusy(false);
+    }
+  };
+
+  const handleStageSafeMod = async () => {
+    if (!report || report.verdict === 'incompatible') return;
+    setStagingBusy(true);
+    setStatusMsg(null);
+    try {
+      const res = await window.gorilla.stageSafeMod(report.targetPath);
+      setStagedMods(res.staged);
+      setStatusMsg({ ok: res.ok, text: res.message });
+    } catch (err) {
+      setStatusMsg({ ok: false, text: `Staging failed: ${(err as Error).message}` });
+    } finally {
+      setStagingBusy(false);
+    }
+  };
+
+  const handleToggleEnable = async (mod: StagedModManifest) => {
+    setStagingBusy(true);
+    setStatusMsg(null);
+    try {
+      const res = mod.enabled
+        ? await window.gorilla.disableStagedMod(mod.id)
+        : await window.gorilla.enableStagedMod(mod.id);
+      setStagedMods(res.staged);
+      setStatusMsg({ ok: res.ok, text: res.message });
+    } catch (err) {
+      setStatusMsg({ ok: false, text: `Toggle failed: ${(err as Error).message}` });
+    } finally {
+      setStagingBusy(false);
+    }
+  };
+
+  const handleRemoveStaged = async (id: string) => {
+    setStagingBusy(true);
+    setStatusMsg(null);
+    try {
+      const res = await window.gorilla.removeStagedMod(id);
+      setStagedMods(res.staged);
+      setStatusMsg({ ok: res.ok, text: res.message });
+    } catch (err) {
+      setStatusMsg({ ok: false, text: `Remove failed: ${(err as Error).message}` });
+    } finally {
+      setStagingBusy(false);
+    }
+  };
+
   const verdictStyle =
     report?.verdict === 'compatible'
       ? 'bg-[#6CCB5F]/15 border-[#6CCB5F]/35 text-[#6CCB5F]'
       : report?.verdict === 'fixable'
       ? 'bg-[#FCE100]/15 border-[#FCE100]/35 text-[#FCE100]'
       : 'bg-red-500/15 border-red-500/35 text-red-300';
+
+  const conflictFindings =
+    report?.findings.filter((f) =>
+      ['CONFLICTS_WITH_MODS_OVERRIDE', 'CONFLICTS_WITH_STAGED_MOD', 'UNKNOWN_VIRTUAL_PATH'].includes(
+        f.code
+      )
+    ) ?? [];
 
   return (
     <section
@@ -100,7 +185,7 @@ export const ModCompatibilityScannerCard: React.FC = () => {
               Mod Compatibility Scanner (Read-Only Pre-Flight)
             </h2>
             <p className="text-[11px] text-white/55">
-              Pre-flight check only — confirms structure and conflicts, not live in-game stability.
+              Pre-flight + staging check only — confirm in Exhibition Mode before using in Universe Mode.
             </p>
           </div>
         </div>
@@ -126,6 +211,15 @@ export const ModCompatibilityScannerCard: React.FC = () => {
           </button>
           <button
             type="button"
+            disabled={indexBusy}
+            onClick={handleBuildIndex}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] text-white/85 text-xs font-medium disabled:opacity-50"
+          >
+            {indexBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Database className="w-3.5 h-3.5 text-[#60CDFF]" />}
+            <span>{stockIndex?.exists ? 'Refresh Stock Index' : 'Build Stock Index'}</span>
+          </button>
+          <button
+            type="button"
             onClick={() => window.gorilla.openTestModsFolder()}
             className="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-white/70 text-[11px]"
           >
@@ -134,9 +228,30 @@ export const ModCompatibilityScannerCard: React.FC = () => {
         </div>
       </div>
 
-      {errorMsg && (
-        <div className="p-3 rounded-xl bg-red-500/12 border border-red-500/30 text-xs text-red-300">
-          {errorMsg}
+      {/* Compact Stock Index Status Readout */}
+      <div className="px-3 py-2 rounded-xl bg-white/[0.025] border border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/60">
+        <span>
+          <strong className="text-white/80">Stock Build 27225470 Path Index:</strong>{' '}
+          {stockIndex?.exists
+            ? `${stockIndex.indexedPathsCount.toLocaleString()} paths (${stockIndex.archiveCount} stock .cak archives)`
+            : 'Not built yet (optional — click Build Stock Index to cross-check virtual paths)'}
+        </span>
+        {stockIndex?.builtAt && (
+          <span className="text-white/45">
+            Built {new Date(stockIndex.builtAt).toLocaleString()}
+          </span>
+        )}
+      </div>
+
+      {statusMsg && (
+        <div
+          className={`p-3 rounded-xl border text-xs ${
+            statusMsg.ok
+              ? 'bg-[#6CCB5F]/12 border-[#6CCB5F]/30 text-[#6CCB5F]'
+              : 'bg-red-500/12 border-red-500/30 text-red-300'
+          }`}
+        >
+          {statusMsg.text}
         </div>
       )}
 
@@ -169,18 +284,89 @@ export const ModCompatibilityScannerCard: React.FC = () => {
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setWhyOpen((p) => !p)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-xs text-white/80"
-            >
-              <span>Why? ({report.findings.length})</span>
-              {whyOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={stagingBusy || report.verdict === 'incompatible'}
+                onClick={handleStageSafeMod}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#6CCB5F]/15 hover:bg-[#6CCB5F]/25 border border-[#6CCB5F]/35 text-[#6CCB5F] text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {stagingBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <PackageCheck className="w-3.5 h-3.5" />}
+                <span>
+                  Strip &amp; Stage Safe Parts
+                  {report.quarantineCandidates.length > 0 || report.externalToolSidecars.length > 0
+                    ? ` (${report.quarantineCandidates.length} quarantine, ${report.externalToolSidecars.length} sidecar)`
+                    : ''}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setWhyOpen((p) => !p)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-xs text-white/80"
+              >
+                <span>Why? ({report.findings.length})</span>
+                {whyOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              </button>
+            </div>
           </div>
 
           {whyOpen && (
-            <div className="space-y-2 pt-1 border-t border-white/[0.06]">
+            <div className="space-y-3 pt-2 border-t border-white/[0.06]">
+              {/* Inside .cak Summary */}
+              {report.cakInspections.length > 0 && (
+                <div className="p-3 rounded-lg bg-black/25 border border-white/[0.07] space-y-1.5">
+                  <div className="text-[11px] font-semibold text-[#60CDFF] flex items-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>Inside .cak Summary ({report.cakInspections.length})</span>
+                  </div>
+                  {report.cakInspections.map((c) => (
+                    <div key={c.archiveName} className="text-[11px] text-white/75 space-y-0.5">
+                      <div>
+                        <strong>{c.archiveName}</strong> ({formatBytes(c.archiveSize)}) —{' '}
+                        {c.entryCount} entries ({c.resolvedCount} resolved, {c.unresolvedCount} unresolved) •{' '}
+                        <code>_textures.tdb</code>: {c.hasTexturesTdb ? 'Yes' : 'No'} •{' '}
+                        Key Match: {c.keyRecovered ? 'Recovered (Filename Warning)' : 'Exact'}
+                      </div>
+                      {c.sharedTables.length > 0 && (
+                        <div className="text-[10px] text-[#FCE100]/85 font-mono">
+                          Shared tables: {c.sharedTables.slice(0, 8).join(', ')}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* External Tool Sidecars */}
+              {report.externalToolSidecars.length > 0 && (
+                <div className="p-3 rounded-lg bg-black/25 border border-white/[0.07] space-y-1.5">
+                  <div className="text-[11px] font-semibold text-[#FCE100]">
+                    External Tool Sidecars ({report.externalToolSidecars.length})
+                  </div>
+                  {report.externalToolSidecars.map((sc) => (
+                    <div key={sc.relativePath} className="text-[11px] text-white/75">
+                      <code>{sc.relativePath}</code> — {sc.summary}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Conflict Breakdown */}
+              {conflictFindings.length > 0 && (
+                <div className="p-3 rounded-lg bg-black/25 border border-[#FCE100]/25 space-y-1">
+                  <div className="text-[11px] font-semibold text-[#FCE100]">
+                    Conflict Breakdown
+                  </div>
+                  {conflictFindings.map((cf, i) => (
+                    <div key={`${cf.code}-${i}`} className="text-[11px] text-white/75">
+                      <strong>{cf.code}:</strong> {cf.message}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Findings List */}
               {report.findings.map((f, idx) => (
                 <div
                   key={`${f.code}-${idx}`}
@@ -216,14 +402,71 @@ export const ModCompatibilityScannerCard: React.FC = () => {
                   <code>{report.quarantineCandidates.join(', ')}</code>
                 </div>
               )}
-              {report.sharedTablePaths.length > 0 && (
-                <div className="text-[11px] text-[#FCE100]/90">
-                  <strong>Shared Tables:</strong>{' '}
-                  <code>{report.sharedTablePaths.join(', ')}</code>
-                </div>
-              )}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Staged Third-Party Mods List */}
+      {stagedMods.length > 0 && (
+        <div className="pt-3 border-t border-white/[0.07] space-y-2">
+          <div className="text-xs font-semibold text-white/85">
+            Staged Third-Party Mods ({stagedMods.length})
+          </div>
+          {stagedMods.map((m) => (
+            <div
+              key={m.id}
+              className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] flex flex-wrap items-center justify-between gap-2"
+            >
+              <div className="space-y-0.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold text-white">{m.originalFilename}</span>
+                  <span
+                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                      m.runtimeStatus === 'pre-flight-passed'
+                        ? 'bg-[#6CCB5F]/15 text-[#6CCB5F]'
+                        : 'bg-[#FCE100]/15 text-[#FCE100]'
+                    }`}
+                  >
+                    {m.runtimeStatus === 'pre-flight-passed' ? 'Pre-Flight Passed' : 'Fixable / Review'}
+                  </span>
+                  {m.enabled && (
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#60CDFF]/20 text-[#60CDFF]">
+                      Enabled in mods\
+                    </span>
+                  )}
+                </div>
+                <div className="text-[11px] text-white/50">
+                  {m.cakFiles.length} .cak • {m.quarantinedFiles.length} quarantined •{' '}
+                  {m.externalToolSidecars.length} sidecar(s) held aside
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={stagingBusy}
+                  onClick={() => handleToggleEnable(m)}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold border ${
+                    m.enabled
+                      ? 'bg-white/[0.08] border-white/[0.15] text-white hover:bg-white/[0.14]'
+                      : 'bg-[#60CDFF]/15 border-[#60CDFF]/35 text-[#60CDFF] hover:bg-[#60CDFF]/25'
+                  }`}
+                >
+                  {m.enabled ? 'Disable' : 'Enable'}
+                </button>
+                <button
+                  type="button"
+                  disabled={stagingBusy}
+                  onClick={() => handleRemoveStaged(m.id)}
+                  title="Remove staged mod"
+                  className="p-1.5 rounded-lg bg-red-500/12 hover:bg-red-500/25 border border-red-500/25 text-red-300"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </section>

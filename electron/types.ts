@@ -49,6 +49,28 @@ export type BackupReason =
   | 'manual'
   | 'pinned';
 
+export interface StagedModManifest {
+  id: string;
+  originalFilename: string;
+  sha256: string | null;
+  verdict: 'compatible' | 'fixable' | 'incompatible';
+  stagedAt: string;
+  enabled: boolean;
+  stagedDir: string;
+  quarantinedFiles: string[];
+  externalToolSidecars: Array<{
+    relativePath: string;
+    kind: 'tribute-arenaprofile' | 'tribute-propmaps' | 'boothlab-booth';
+    valid: boolean;
+    summary: string;
+    metadata: Record<string, string | number | boolean | null>;
+  }>;
+  touchedVirtualPaths: string[];
+  hasTexturesTdb: boolean;
+  cakFiles: string[];
+  runtimeStatus: 'pre-flight-passed' | 'fixable-review' | 'runtime-verified';
+}
+
 export interface BackupEntry {
   id: string;
   fileName: string;

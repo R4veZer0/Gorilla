@@ -383,6 +383,20 @@ const gorillaApi = {
     ipcRenderer.invoke('mod-scanner:scan-folder', mode),
   openTestModsFolder: (): Promise<{ ok: boolean; message: string }> =>
     ipcRenderer.invoke('mod-scanner:open-test-folder'),
+  getStockIndexStatus: (): Promise<unknown> =>
+    ipcRenderer.invoke('mod-scanner:get-stock-index-status'),
+  buildStockIndex: (): Promise<{ ok: boolean; message: string; status: unknown }> =>
+    ipcRenderer.invoke('mod-scanner:build-stock-index'),
+  listStagedMods: (): Promise<unknown[]> =>
+    ipcRenderer.invoke('mod-scanner:list-staged-mods'),
+  stageSafeMod: (targetPath: string): Promise<{ ok: boolean; message: string; staged: unknown[] }> =>
+    ipcRenderer.invoke('mod-scanner:stage-safe-mod', targetPath),
+  enableStagedMod: (id: string): Promise<{ ok: boolean; message: string; staged: unknown[] }> =>
+    ipcRenderer.invoke('mod-scanner:enable-staged-mod', id),
+  disableStagedMod: (id: string): Promise<{ ok: boolean; message: string; staged: unknown[] }> =>
+    ipcRenderer.invoke('mod-scanner:disable-staged-mod', id),
+  removeStagedMod: (id: string): Promise<{ ok: boolean; message: string; staged: unknown[] }> =>
+    ipcRenderer.invoke('mod-scanner:remove-staged-mod', id),
 };
 
 contextBridge.exposeInMainWorld('gorilla', gorillaApi);

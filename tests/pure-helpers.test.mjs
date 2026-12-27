@@ -186,7 +186,7 @@ test('modScannerRules classifies compatible, fixable, and incompatible mod input
   assert.equal(missing7z.verdict, 'fixable');
   assert.ok(missing7z.findings.some((f) => f.code === 'SEVEN_ZIP_MISSING'));
 
-  // 9. Standalone .cak -> fixable (Slice 2 deep peek)
+  // 9. Standalone .cak -> fixable when uninspected fallback
   const cak = classifyModEntries({
     targetPath: 'custom_mod.cak',
     targetName: 'custom_mod.cak',
@@ -195,5 +195,125 @@ test('modScannerRules classifies compatible, fixable, and incompatible mod input
     entries: [{ relativePath: 'custom_mod.cak', size: 65536, magicHex: '43414B' }],
   });
   assert.equal(cak.verdict, 'fixable');
-  assert.ok(cak.findings.some((f) => f.code === 'CAK_SLICE2_PEEK_NEEDED'));
+  assert.ok(cak.findings.some((f) => f.code === 'CAK_INSPECT_UNAVAILABLE'));
+});
+
+test('Slice 2 pure parsers: .arenaprofile, .booth, .propmaps, README hints, timestamp, CAK session, conflicts, staging guard', () => {
+  const {
+    parseArenaProfileSidecar,
+    parseBoothSidecar,
+    parsePropMapsSidecar,
+    scanReadmeHints,
+    checkPreBuildTimestamp,
+  } = require(path.join(repoRoot, 'dist-electron', 'services', 'modScannerRules.js'));
+  const { analyzeCakSession } = require(
+    path.join(repoRoot, 'dist-electron', 'services', 'cakInspector.js')
+  );
+  const { evaluateStockAndModConflicts } = require(
+    path.join(repoRoot, 'dist-electron', 'services', 'stockPathIndex.js')
+  );
+  const { assertSafeModWriteTarget, classifySafeCopyDestination } = require(
+    path.join(repoRoot, 'dist-electron', 'services', 'modStagingService.js')
+  );
+
+  // .arenaprofile valid + malformed
+  const apValid = parseArenaProfileSidecar(
+    'Arena Profiles/AEW.arenaprofile',
+    "ProfileStart,669,NXT,AEW DYNAMITE '26,0,1;"
+  );
+  assert.equal(apValid.sidecar.valid, true);
+  assert.equal(apValid.sidecar.metadata.slotId, '669');
+  assert.equal(apValid.sidecar.metadata.brandTemplate, 'NXT');
+  assert.equal(apValid.sidecar.metadata.displayName, "AEW DYNAMITE '26");
+
+  const apBad = parseArenaProfileSidecar('bad.arenaprofile', 'not-a-profile');
+  assert.equal(apBad.sidecar.valid, false);
+
+  // .booth valid + malformed
+  const boothValid = parseBoothSidecar(
+    'AEW.booth',
+    JSON.stringify({
+      format: 'BoothLab booth',
+      version: 2,
+      name: 'AEW Desk',
+      layout: { name: 'Standard', table: 'Props_01', props: [1, 2, 3] },
+    })
+  );
+  assert.equal(boothValid.sidecar.valid, true);
+  assert.equal(boothValid.sidecar.metadata.propsCount, 3);
+  assert.equal(parseBoothSidecar('bad.booth', '{invalid').sidecar.valid, false);
+
+  // .propmaps FlatBuffers Asse valid + truncated
+  const fb = Buffer.alloc(32, 0);
+  fb.writeUInt32LE(12, 0); // rootOffset = 12
+  fb.write('Asse', 4, 'ascii');
+  // vtable at offset 8 (rootOffset - delta => delta = 4)
+  fb.writeUInt16LE(6, 8); // vtableSize = 6
+  fb.writeUInt16LE(8, 10); // objectSize = 8
+  fb.writeUInt16LE(4, 12); // vtable[0] -> field0Rel = 4 -> rootOffset+4=16
+  fb.writeInt32LE(4, 12); // wait: rootOffset=12 has vtableDelta=4, so put vtable at 8 and field0 at 16:
+  const fb2 = Buffer.alloc(32, 0);
+  fb2.writeUInt32LE(16, 0); // rootOffset = 16
+  fb2.write('Asse', 4, 'ascii');
+  fb2.writeUInt16LE(6, 8); // vtableSize = 6 at pos 8
+  fb2.writeUInt16LE(8, 10); // objectSize = 8
+  fb2.writeUInt16LE(4, 12); // field0Rel = 4 (at rootOffset+4 = 20)
+  fb2.writeInt32LE(8, 16); // vtableDelta = 8 => 16 - 8 = 8
+  fb2.writeUInt32LE(4, 20); // vector rel offset = 4 => vecPos = 24
+  fb2.writeUInt32LE(7, 24); // vector count = 7
+  const pmValid = parsePropMapsSidecar('Arena Props/AEW.propmaps', fb2);
+  assert.equal(pmValid.sidecar.valid, true);
+  assert.equal(pmValid.sidecar.metadata.entryCount, 7);
+  assert.equal(parsePropMapsSidecar('bad.propmaps', Buffer.from('tiny')).sidecar.valid, false);
+
+  // README hints + cak name mismatch + pre-build timestamp
+  const rHints = scanReadmeHints(
+    'README.txt',
+    'Install with Tribute 26 and BoothLab. Copy Arena_Old.cak into mods.',
+    ['AEW_Dynamite_26.cak']
+  );
+  assert.ok(rHints.some((f) => f.code === 'README_EXTERNAL_TOOL_HINT'));
+  assert.ok(rHints.some((f) => f.code === 'README_CAK_NAME_MISMATCH'));
+
+  const tsCue = checkPreBuildTimestamp([
+    { relativePath: 'a.dds', size: 100, mtimeMs: Date.UTC(2026, 10, 1) },
+  ]);
+  assert.equal(tsCue?.code, 'PRE_BUILD_27225470_DATE');
+
+  // CAK session analysis
+  const cakAnalysis = analyzeCakSession({
+    archiveName: 'mod.cak',
+    archiveSize: 5000,
+    keyRecovered: true,
+    files: [
+      { name: 'Arena/669/tex.dds', expandedSize: 100, storedSize: 50, extractable: true, nameResolved: true },
+      { name: 'Arena/669/tex.dds', expandedSize: 0, storedSize: 0, extractable: true, nameResolved: true },
+      { name: 'Roster/CharProfileTable.jsfb', expandedSize: 200, storedSize: 100, extractable: true, nameResolved: true },
+      { name: 'mod_textures.tdb', expandedSize: 50, storedSize: 50, extractable: true, nameResolved: true },
+    ],
+  });
+  assert.equal(cakAnalysis.summary.hasTexturesTdb, true);
+  assert.ok(cakAnalysis.findings.some((f) => f.code === 'CAK_FILENAME_KEY_MISMATCH'));
+  assert.ok(cakAnalysis.findings.some((f) => f.code === 'CAK_DUPLICATE_INTERNAL_PATHS'));
+  assert.ok(cakAnalysis.findings.some((f) => f.code === 'CAK_ZERO_BYTE_ENTRIES'));
+  assert.ok(cakAnalysis.findings.some((f) => f.code === 'CAK_TEXTURES_TDB_PRESENT'));
+
+  // Conflict matrix + INDEX_NOT_BUILT fallback
+  const noIdx = evaluateStockAndModConflicts({
+    virtualPaths: ['Arena/669/tex.dds'],
+    targetArchiveName: 'a.cak',
+    hasTexturesTdb: true,
+    stockIndex: null,
+    modsOverridePaths: new Set(['arena/669/tex.dds']),
+    otherModArchives: [{ archiveName: 'b.cak', virtualPaths: new Set(['arena/669/tex.dds']), hasTexturesTdb: true }],
+  });
+  assert.ok(noIdx.some((f) => f.code === 'INDEX_NOT_BUILT'));
+  assert.ok(noIdx.some((f) => f.code === 'CONFLICTS_WITH_MODS_OVERRIDE'));
+  assert.ok(noIdx.some((f) => f.code === 'CONFLICTS_WITH_STAGED_MOD'));
+
+  // Staging write guard & quarantine classification
+  assert.throws(() => assertSafeModWriteTarget('D:\\Game\\bakedfile01.cak', 'D:\\Game\\mods'));
+  assert.equal(classifySafeCopyDestination('dinput8.dll'), 'quarantine');
+  assert.equal(classifySafeCopyDestination('Arena Profiles/AEW.arenaprofile'), 'sidecar');
+  assert.equal(classifySafeCopyDestination('AEW_Dynamite.cak'), 'asset');
 });
