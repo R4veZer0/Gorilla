@@ -1,0 +1,25 @@
+GORILLA STUDIO — END-USER LICENSE AGREEMENT & TERMS OF USE
+Copyright (c) 2026 R4veZer0 (Supported by Antigravity)
+
+1. UNOFFICIAL FAN-MADE TOOL DISCLAIMER
+Gorilla Studio is an independent, unofficial fan-made modding and offline utility for WWE 2K26. It is NOT affiliated with, endorsed by, or connected to Take-Two Interactive, 2K Games, Visual Concepts, or WWE. All game trademarks, characters, and assets remain the property of their respective owners.
+
+2. OFFLINE-ONLY USE & ONLINE BAN RISK WARNING
+Gorilla Studio is designed strictly for OFFLINE single-player use. Never use modified .cak archives, custom loaders, or offline unlock tables while connected to official 2K online servers or MyFACTION. Using mods or altered game files online may result in account suspension or permanent bans. You are solely responsible for enabling Offline Protection before launching modified game files.
+
+3. SAVE BACKUP RESPONSIBILITY
+Before injecting mods, editing saves, or applying permanent unlocks, always maintain backups of your WWE 2K26 Steam userdata save folder (3717070/remote). Gorilla Studio provides automated snapshot tools, but you assume full responsibility for your local save files.
+
+4. NO WARRANTY ("AS IS") & LIMITATION OF LIABILITY
+THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR (R4VEZER0) OR CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES, CORRUPTED SAVES, OR OTHER LIABILITY ARISING FROM THE USE OF THIS SOFTWARE.
+
+5. GAME PATCH COMPATIBILITY & NO REDISTRIBUTION OF GAME FILES
+Official WWE 2K26 patches may change binary signatures or .jsfb table layouts. Gorilla Studio does NOT bundle or redistribute proprietary WWE 2K26 game files, third-party dinput8.dll hook binaries, or commercial copyrighted media.
+
+6. THIRD-PARTY SOFTWARE NOTICES
+- FFmpeg / FFprobe: Built with --enable-gpl --enable-version3 (GNU GPLv3, commit N-121199-g5cb6d2221a-20250924). See resources\licenses\GPL-3.0.txt and THIRD_PARTY_NOTICES.txt in the installation directory. Public releases must provide/link corresponding FFmpeg source code.
+- DirectXTex (texconv.exe): MIT License (Microsoft Corporation).
+- Electron & Chromium: MIT / BSD-style licenses.
+- RAD Video Tools (Bink): Downloaded on-demand to userData\tools\rad\ (RAD Game Tools proprietary freeware, not bundled).
+- Third-Party Loader DLLs (dinput8.dll): Not bundled; imported and managed by the user.
+- Icon Attribution: Gorilla icons created by egorpolyakov - Flaticon (https://www.flaticon.com/free-icons/gorilla).

@@ -1,0 +1,43 @@
+# Dependencies & Build Outputs
+node_modules/
+dist-installer/
+dist-portable/
+dist-renderer/
+dist-electron/
+*.tsbuildinfo
+
+# Personal Backups, Logs, Workbench & Temp Files
+backups/
+Backup Saves/
+custom-images/
+workbench/
+logs/
+temp/
+tmp/
+blender-exports/
+*.log
+
+# Proprietary / Copyrighted Game Binaries, Archives & Extracted Dumps
+*.cak
+*.exe
+*.dll
+*.vdf
+*.pck
+*.bk2
+*.dds
+*.mcd
+*.jsfb
+*.sdb
+*.ftrib
+*.dlp
+*.asi
+extracted/
+dumps/
+game-dumps/
+
+# OS & Editor Noise
+.DS_Store
+Thumbs.db
+*.swp
+.env
+.env.*

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "wwe-designs_50000",
+    "target": "wwe-designs",
+    "tableRel": "Logo/WWEDesigns.jsfb",
+    "logoId": 50000,
+    "label": "Firefly(1)",
+    "vfsFolder": "Logo/COMMON/LGC0_Logo_WWE/50000",
+    "colorDdsRel": "Logo/COMMON/LGC0_Logo_WWE/50000/Textures/design_color.dds",
+    "thumbDdsRel": "Logo/COMMON/LGC0_Logo_WWE/50000/design_thum.dds",
+    "folderHashHex": "bdb7392edbede737",
+    "width": 512,
+    "height": 512,
+    "createdAt": "2026-12-04T13:08:13.593Z"
+  }
+]

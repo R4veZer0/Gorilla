@@ -1,0 +1,32 @@
+GORILLA STUDIO — THIRD-PARTY NOTICES & ATTRIBUTIONS
+Created by R4veZer0 • Supported by Antigravity
+
+1. FFmpeg & FFprobe (Bundled in resources\bin\)
+   - Build Version: N-121199-g5cb6d2221a-20250924 (Windows x64 shared build)
+   - Build Configuration: --enable-gpl --enable-version3
+   - License: GNU General Public License v3.0 (GPLv3)
+   - Full License Text: See resources\licenses\GPL-3.0.txt (and https://www.gnu.org/licenses/gpl-3.0.txt)
+   - Upstream Source Origin:
+     * FFmpeg official source: https://ffmpeg.org/download.html / https://git.ffmpeg.org/ffmpeg.git
+     * Windows build origin: https://github.com/BtbN/FFmpeg-Builds
+   - Public Distribution Notice: When distributing Gorilla Studio publicly with these GPLv3 FFmpeg binaries, the download page or release must link to or provide the corresponding FFmpeg source code for commit g5cb6d2221a in accordance with GPLv3 Section 6.
+
+2. Microsoft DirectXTex (texconv.exe)
+   - License: MIT License
+   - Copyright (c) Microsoft Corporation
+   - Website: https://github.com/microsoft/DirectXTex
+
+3. Electron & Node.js
+   - License: MIT License
+   - Website: https://www.electronjs.org/
+
+4. RAD Video Tools (Bink Video)
+   - Downloaded on-demand by the user to %APPDATA%\Gorilla\tools\rad\ (not bundled in Gorilla-Setup.exe).
+   - Subject to RAD Game Tools' end-user license terms: https://www.radgametools.com/
+
+5. Third-Party Game Hook / Loader DLLs (dinput8.dll / CakeHook / AuroraForge)
+   - Not bundled or redistributed with Gorilla Studio. Users import and manage their own loader DLLs locally.
+
+6. Icon Attribution
+   - Gorilla icons created by egorpolyakov - Flaticon
+   - URL: https://www.flaticon.com/free-icons/gorilla

@@ -1,0 +1,123 @@
+{
+  "name": "gorilla-studio",
+  "version": "1.22.0",
+  "author": "Gorilla Studio",
+  "description": "Gorilla - Private Offline Modding & Unlocker Studio for WWE 2K26",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build && tsc -p tsconfig.node.json",
+    "start": "npm run build && electron .",
+    "preview": "vite preview",
+    "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && tsc -p tsconfig.node.json && electron .\"",
+    "electron:build": "npm run build && electron-builder --win portable",
+    "electron:installer": "npm run build && electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.gorilla.wwe2k26",
+    "productName": "Gorilla Studio",
+    "directories": {
+      "output": "dist-installer"
+    },
+    "files": [
+      "dist-renderer/**/*",
+      "dist-electron/**/*",
+      "build/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "license": "build/LICENSE.txt",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "Gorilla-Setup.exe"
+    },
+    "portable": {
+      "artifactName": "Gorilla.exe",
+      "requestExecutionLevel": "admin"
+    },
+    "extraResources": [
+      {
+        "from": "signatures.json",
+        "to": "signatures.json"
+      },
+      {
+        "from": "THIRD_PARTY_NOTICES.txt",
+        "to": "THIRD_PARTY_NOTICES.txt"
+      },
+      {
+        "from": "build/licenses",
+        "to": "licenses",
+        "filter": [
+          "GPL-3.0.txt"
+        ]
+      },
+      {
+        "from": "build/bin",
+        "to": "bin",
+        "filter": [
+          "ffmpeg.exe",
+          "ffprobe.exe",
+          "*.dll"
+        ]
+      },
+      {
+        "from": "reference-schemas",
+        "to": "reference-schemas",
+        "filter": [
+          "**/*",
+          "!umbrella-app/**",
+          "!.github/**"
+        ]
+      },
+      {
+        "from": "native-unlocker",
+        "to": "native-unlocker",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
+  },
+  "dependencies": {
+    "@types/three": "^0.187.0",
+    "adm-zip": "^0.5.16",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.7",
+    "@types/node": "^22.10.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.0",
+    "electron": "^33.2.1",
+    "electron-builder": "^26.18.0",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.16",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "wait-on": "^8.0.1"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true,
+    "esbuild@0.25.12": true
+  }
+}

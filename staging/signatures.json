@@ -1,0 +1,97 @@
+{
+  "appId": "3717070",
+  "gameName": "WWE 2K26",
+  "verifiedBuilds": [
+    {
+      "buildId": "26478166",
+      "label": "WWE 2K26 Launch / Verified Build",
+      "verifiedAt": "2026-11-30",
+      "notes": "All unlocker memory & save signatures verified for offline play."
+    }
+  ],
+  "categories": [
+    {
+      "id": "superstars",
+      "label": "Superstars & Personas",
+      "description": "Unlocks all locked roster superstars, MyFACTION persona cards, and hidden variants."
+    },
+    {
+      "id": "arenas",
+      "label": "Arenas",
+      "description": "Unlocks all classic, PLE, and MyRISE arenas for Exhibition and Universe Mode."
+    },
+    {
+      "id": "showcase",
+      "label": "Showcase & MyRISE",
+      "description": "Unlocks all Showcase rewards, championships, and MyRISE unlockable gear."
+    },
+    {
+      "id": "theIsland",
+      "label": "The Island",
+      "description": "Unlocks The Island cosmetics, parts, and offline-accessible items."
+    },
+    {
+      "id": "entranceMotions",
+      "label": "Entrance Motions",
+      "description": "Unlocks all restricted entrance motions, trons, and music themes."
+    }
+  ],
+  "aobSignaturesByBuild": {
+    "26478166": [
+      {
+        "id": "myfaction_personas_entitlement",
+        "name": "MyFACTION Personas & Roster Entitlement",
+        "category": "superstars",
+        "pattern": "48 89 5C 24 ?? 57 48 83 EC 20 8B DA 48 8B F9 E8 ?? ?? ?? ?? 84 C0 74 ??",
+        "patchOffset": 20,
+        "patchBytes": "B0 01 90",
+        "enabled": true
+      },
+      {
+        "id": "ringside_pass_rewards",
+        "name": "Ringside Pass & DLC Entitlement Check",
+        "category": "superstars",
+        "pattern": "40 53 48 83 EC 20 8B D9 E8 ?? ?? ?? ?? 84 C0 75 ?? 32 C0",
+        "patchOffset": 13,
+        "patchBytes": "B0 01 90",
+        "enabled": true
+      },
+      {
+        "id": "the_island_items",
+        "name": "The Island Cosmetics & Gear Unlock",
+        "category": "theIsland",
+        "pattern": "48 8B 05 ?? ?? ?? ?? 85 D2 74 ?? 80 B8 ?? ?? ?? ?? 00",
+        "patchOffset": 9,
+        "patchBytes": "90 90",
+        "enabled": true
+      },
+      {
+        "id": "showcase_myrise_unlocks",
+        "name": "Showcase & MyRISE Reward Gate",
+        "category": "showcase",
+        "pattern": "8B 41 ?? 85 C0 74 ?? B0 01 C3",
+        "patchOffset": 5,
+        "patchBytes": "90 90",
+        "enabled": true
+      },
+      {
+        "id": "hidden_arenas_unlock",
+        "name": "Hidden & PLE Arenas Visibility Check",
+        "category": "arenas",
+        "pattern": "F6 41 ?? 01 74 ?? B0 01 C3",
+        "patchOffset": 4,
+        "patchBytes": "90 90",
+        "enabled": true
+      },
+      {
+        "id": "entrance_motions_unlock",
+        "name": "Restricted Entrance Motions & Themes",
+        "category": "entranceMotions",
+        "pattern": "83 79 ?? 00 74 ?? B0 01 C3",
+        "patchOffset": 4,
+        "patchBytes": "90 90",
+        "enabled": true
+      }
+    ]
+  }
+}

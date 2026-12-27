@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="badgeBg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#0B1120" />
+    </linearGradient>
+    <linearGradient id="badgeRim" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#22C55E" />
+    </linearGradient>
+  </defs>
+
+  <!-- Dark slate rounded-square badge for crisp visibility on both light & dark taskbars -->
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#badgeBg)" stroke="url(#badgeRim)" stroke-width="2.5" />
+
+  <!-- Inverted light/white Gorilla silhouette -->
+  <path
+    d="M22 15L32 11L42 15L48 22L50 30L46 35L44 46L37 52H27L20 46L18 35L14 30L16 22L22 15Z"
+    fill="#F8FAFC"
+  />
+  <!-- Strong dark brow cutout -->
+  <path
+    d="M18 25L26 21.5L32 23.5L38 21.5L46 25L44 29.5L37 27.5L32 29.5L27 27.5L20 29.5L18 25Z"
+    fill="#0F172A"
+  />
+  <!-- Eyes -->
+  <path d="M21.5 27.2L27 28.2L25.5 31L22 30Z" fill="#38BDF8" />
+  <path d="M42.5 27.2L37 28.2L38.5 31L42 30Z" fill="#38BDF8" />
+  <!-- Muzzle contour & nostrils -->
+  <path d="M22 35.5L27.5 32.5H36.5L42 35.5L42.5 44.5L36.5 49.5H27.5L21.5 44.5L22 35.5Z" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.6" stroke-linejoin="round" />
+  <path d="M26.5 37.5L30 39L28 41.2L25.5 39.8Z" fill="#0F172A" />
+  <path d="M37.5 37.5L34 39L36 41.2L38.5 39.8Z" fill="#0F172A" />
+  <path d="M26 44.8H38" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" />
+</svg>

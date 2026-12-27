@@ -1,0 +1,11 @@
+{
+  "masterEnabled": true,
+  "categories": {
+    "superstars": true,
+    "arenas": true,
+    "showcase": true,
+    "theIsland": true,
+    "entranceMotions": true
+  },
+  "lastModified": "2026-12-04T13:05:40.655Z"
+}
