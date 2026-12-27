@@ -8,7 +8,7 @@
 
 [![Version](https://img.shields.io/badge/Version-1.22.0-60CDFF?style=for-the-badge)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0)
 [![WWE 2K26](https://img.shields.io/badge/WWE%202K26-v1.22%20%7C%20Build%2027225470-6CCB5F?style=for-the-badge)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2011%20x64-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 [![CI](https://github.com/R4veZer0/Gorilla/actions/workflows/ci.yml/badge.svg)](https://github.com/R4veZer0/Gorilla/actions/workflows/ci.yml)
 <br />
@@ -113,7 +113,7 @@ Routine save zips stay fast (~12 MB) by **excluding** local caches/telemetry and
 
 ## 🚀 Getting Started & Requirements
 
-1. **Install Gorilla Studio v1.22.0:**
+1. **Install Gorilla Studio v1.22.0 (Windows 10 / 11 64-bit; primarily tested on Windows 11):**
    - Download **`Gorilla-Setup.exe`** (`201,430,688` bytes, SHA-256: `60AF85269549B0390CF39C3DEB5EB21471F0B3C0AD135D6E00B5F98B84F58557`) from the [v1.22.0 Release](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0).
 2. **Install Prerequisites (Checked Automatically in `Updates`):**
    - **Visual C++ v14 (x64) Runtime** (`vc_redist.x64.exe` from Microsoft if flagged missing).
