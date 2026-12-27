@@ -1,9 +1,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { app } from 'electron';
 import { SteamDiscoveryResult } from '../types';
 import { unpackOverrideIntoDir } from './creationLogoInjector';
 import { extractStockEntryFromBakedCak, syncAuroraModManifest } from './permanentUnlocker';
+import { resolveVendorAsset } from './vendorPaths';
 
 export type WeaponWheelPresetId = 'stock' | 'ecw_deathmatch' | 'attitude_hardcore' | 'custom';
 export type RingsideCarnagePresetId = 'stock' | 'doors_tables' | 'glass_chaos';
@@ -106,15 +106,7 @@ function withCarnageCakLock<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 function resolveRefPath(relPath: string): string | null {
-  const candidates = [
-    path.join(app.getAppPath(), 'reference-schemas', relPath),
-    path.join(process.cwd(), 'reference-schemas', relPath),
-    path.join(process.resourcesPath || '', 'reference-schemas', relPath),
-  ];
-  for (const c of candidates) {
-    if (c && fs.existsSync(c)) return c;
-  }
-  return null;
+  return resolveVendorAsset(relPath);
 }
 
 function appendCarnageLog(line: string): void {

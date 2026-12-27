@@ -8,7 +8,6 @@ import {
   classifyRadInstallerError,
   isValidPeExecutable,
 } from './radInstallHelpers';
-import { app } from 'electron';
 import { SteamDiscoveryResult } from '../types';
 import { appendModTrafficLog, applyModsAndBake } from './modManager';
 import {
@@ -193,15 +192,8 @@ export interface CustomVideoEntry {
 }
 
 function resolveRefPath(relPath: string): string | null {
-  const candidates = [
-    path.join(app.getAppPath(), 'reference-schemas', relPath),
-    path.join(process.cwd(), 'reference-schemas', relPath),
-    path.join(process.resourcesPath || '', 'reference-schemas', relPath),
-  ];
-  for (const c of candidates) {
-    if (c && fs.existsSync(c)) return c;
-  }
-  return null;
+  if (relPath === 'texconv.exe') return resolveBundledBinary('texconv.exe');
+  return resolveVendorAsset(relPath);
 }
 
 export function resolveFfprobePath(ffmpegPath: string | null): string | null {
@@ -405,6 +397,7 @@ export function detectVideoChannelSpecs(
 }
 
 import { getRadToolsDir, resolveBundledBinary } from './appPaths';
+import { resolveVendorAsset } from './vendorPaths';
 import { readGorillaPathsConfig } from './steamDiscovery';
 
 export function resolveFfmpegPath(): string | null {

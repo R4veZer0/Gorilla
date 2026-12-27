@@ -4,7 +4,6 @@ import { promisify } from 'util';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
-import { app } from 'electron';
 import {
   ActionResult,
   ModBakeResult,
@@ -21,6 +20,7 @@ const ARENA_SLOT_BASE = 500;
 const BELT_SLOT_BASE = 188;
 
 import { getLogsDir } from './appPaths';
+import { resolveVendorAsset } from './vendorPaths';
 
 export function appendModTrafficLog(line: string): void {
   try {
@@ -182,15 +182,7 @@ interface ReferenceModules {
 }
 
 function resolveRefPath(relPath: string): string | null {
-  const candidates = [
-    path.join(app.getAppPath(), 'reference-schemas', relPath),
-    path.join(process.cwd(), 'reference-schemas', relPath),
-    path.join(process.resourcesPath || '', 'reference-schemas', relPath),
-  ];
-  for (const c of candidates) {
-    if (c && fs.existsSync(c)) return c;
-  }
-  return null;
+  return resolveVendorAsset(relPath);
 }
 
 function loadReferenceModules(): ReferenceModules {

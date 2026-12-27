@@ -1,6 +1,5 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { app } from 'electron';
 import {
   PermanentUnlockResult,
   SteamDiscoveryResult,
@@ -19,6 +18,7 @@ import {
   resolveOodleDllPath,
   resolveOodleHelperExe,
 } from './oodleHelper';
+import { resolveVendorAsset } from './vendorPaths';
 
 // Exact WWE 2K26 JSFB table paths for Roster unlocks (CharProfileTable.jsfb) and
 // Hide/Lock entitlement gates (HideCtrlData.hidelink.jsfb).
@@ -171,15 +171,7 @@ export function unlockHideCtrlData(
 }
 
 function resolveRefPath(relPath: string): string | null {
-  const candidates = [
-    path.join(app.getAppPath(), 'reference-schemas', relPath),
-    path.join(process.cwd(), 'reference-schemas', relPath),
-    path.join(process.resourcesPath || '', 'reference-schemas', relPath),
-  ];
-  for (const c of candidates) {
-    if (c && fs.existsSync(c)) return c;
-  }
-  return null;
+  return resolveVendorAsset(relPath);
 }
 
 function walkFiles(dir: string, out: string[] = []): string[] {

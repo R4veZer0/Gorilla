@@ -3,6 +3,12 @@
 All notable changes to **Gorilla Studio** are documented in this file.
 Versioning aligns with **WWE 2K26 v1.22 (Steam Build `27225470`)** using SemVer (`1.22.0` -> `1.22.x`).
 
+## [Unreleased] (v1.23.0-dev)
+
+### Changed
+- **Licensing & Vendored Runtime:** Aligned project license to **`GPL-3.0-or-later`** (matching the vendored `26`-file Aurora Forge NT100 runtime subset in `electron/vendor/aurora-forge/`), moved `texconv.exe` handling to `build/bin/texconv.exe`, and removed the blanket `reference-schemas/` `extraResources` entry.
+- **Mod Compatibility Scanner (`v1.23` Slices 1–3):** Added read-only mod scanner (`.zip` via `yauzl`, `.7z`/`.rar` via system `7z.exe`, folders, deep `.cak` FDIR inspection, `.arenaprofile`/`.booth`/`.propmaps` sidecar peek, cached stock Build `27225470` path index, safe staging/quarantine, `UNMAPPED_LOOSE_ASSETS` checks, and Exhibition runtime verification + crash-bisect loop).
+
 ## [1.22.1] - 2026-12-27
 
 ### Fixed

@@ -807,6 +807,124 @@ export interface GorillaBridge {
   setAppConfig: (patch: { showHowToUseOnStartup?: boolean }) => Promise<{ showHowToUseOnStartup: boolean }>;
   openExternalUrl: (url: string) => Promise<{ ok: boolean; message?: string }>;
   openThirdPartyNotices: () => Promise<{ ok: boolean; path?: string; message?: string }>;
+  scanModPath: (targetPath: string) => Promise<ModScanReport>;
+  scanModDialog: (mode: 'archive' | 'folder') => Promise<{ canceled: boolean; report?: ModScanReport }>;
+  openTestModsFolder: () => Promise<ActionResult>;
+  getStockIndexStatus: () => Promise<StockIndexStatus>;
+  buildStockIndex: () => Promise<ActionResult<StockIndexStatus> & { status: StockIndexStatus }>;
+  listStagedMods: () => Promise<StagedModManifest[]>;
+  stageSafeMod: (targetPath: string) => Promise<ActionResult<StagedModManifest> & { staged: StagedModManifest[] }>;
+  enableStagedMod: (id: string) => Promise<ActionResult & { staged: StagedModManifest[] }>;
+  disableStagedMod: (id: string) => Promise<ActionResult & { staged: StagedModManifest[] }>;
+  removeStagedMod: (id: string) => Promise<ActionResult & { staged: StagedModManifest[] }>;
+  startTestSnapshot: () => Promise<ActionResult<{ snapshotPath?: string }>>;
+  checkLastLaunchResult: (
+    cleanExitConfirmed?: boolean
+  ) => Promise<RuntimeVerificationResult & { staged: StagedModManifest[] }>;
+  bisectDisableMods: (
+    ids: string[]
+  ) => Promise<ActionResult & { staged: StagedModManifest[] }>;
+}
+
+export type ScannerVerdict = 'compatible' | 'fixable' | 'incompatible';
+export type FindingSeverity = 'error' | 'warning' | 'info';
+export type ModSourceFormat = 'zip' | '7z' | 'rar' | 'folder' | 'cak' | 'unknown';
+
+export interface ModFinding {
+  severity: FindingSeverity;
+  code: string;
+  message: string;
+  affectedPaths: string[];
+  suggestedAction: string;
+}
+
+export interface ExternalToolSidecar {
+  relativePath: string;
+  kind: 'tribute-arenaprofile' | 'tribute-propmaps' | 'boothlab-booth';
+  valid: boolean;
+  summary: string;
+  metadata: Record<string, string | number | boolean | null>;
+}
+
+export interface CakInspectionSummary {
+  archiveName: string;
+  archiveSize: number;
+  entryCount: number;
+  resolvedCount: number;
+  unresolvedCount: number;
+  hasTexturesTdb: boolean;
+  duplicatePaths: string[];
+  zeroByteEntries: string[];
+  keyRecovered: boolean;
+  warnings: string[];
+  sharedTables: string[];
+  sampleVirtualPaths: string[];
+}
+
+export interface StockIndexStatus {
+  exists: boolean;
+  cachePath: string;
+  buildId: string | null;
+  indexedPathsCount: number;
+  indexedHashesCount: number;
+  archiveCount: number;
+  builtAt: string | null;
+}
+
+export interface StagedModManifest {
+  id: string;
+  originalFilename: string;
+  sha256: string | null;
+  verdict: ScannerVerdict;
+  stagedAt: string;
+  enabled: boolean;
+  stagedDir: string;
+  quarantinedFiles: string[];
+  externalToolSidecars: ExternalToolSidecar[];
+  touchedVirtualPaths: string[];
+  hasTexturesTdb: boolean;
+  cakFiles: string[];
+  unmappedCount?: number;
+  runtimeStatus: 'pre-flight-passed' | 'fixable-review' | 'runtime-verified' | 'crashed-needs-review';
+  verifiedAt?: string | null;
+  verificationMethod?: 'log-confirmed' | 'clean-exit-confirmed' | null;
+  loaderLogMatched?: boolean;
+}
+
+export interface RuntimeVerificationResult {
+  status: 'verified' | 'crashed' | 'unknown' | 'no-snapshot';
+  message: string;
+  faultingModule: string | null;
+  exceptionCode: string | null;
+  crashTimestamp: string | null;
+  matchedLogLines: string[];
+  suspectModIds: string[];
+  bisectDisableIds: string[];
+  bisectSuggestion: string | null;
+}
+
+export interface ModScanReport {
+  targetPath: string;
+  targetName: string;
+  verdict: ScannerVerdict;
+  verdictLabel: string;
+  confidenceNote: string;
+  detectedRoot: string | null;
+  format: ModSourceFormat;
+  sha256: string | null;
+  counts: {
+    totalFiles: number;
+    totalBytes: number;
+    errors: number;
+    warnings: number;
+  };
+  findings: ModFinding[];
+  quarantineCandidates: string[];
+  sharedTablePaths: string[];
+  externalToolSidecars: ExternalToolSidecar[];
+  cakInspections: CakInspectionSummary[];
+  sampleEntries: Array<{ relativePath: string; size: number; mtimeIso?: string | null }>;
+  scannedAt: string;
 }
 
 declare global {

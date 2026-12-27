@@ -377,6 +377,32 @@ const gorillaApi = {
     ipcRenderer.invoke('gorilla:open-external-url', url),
   openThirdPartyNotices: (): Promise<{ ok: boolean; path?: string; message?: string }> =>
     ipcRenderer.invoke('gorilla:open-third-party-notices'),
+  scanModPath: (targetPath: string): Promise<unknown> =>
+    ipcRenderer.invoke('mod-scanner:scan-path', targetPath),
+  scanModDialog: (mode: 'archive' | 'folder'): Promise<{ canceled: boolean; report?: unknown }> =>
+    ipcRenderer.invoke('mod-scanner:scan-folder', mode),
+  openTestModsFolder: (): Promise<{ ok: boolean; message: string }> =>
+    ipcRenderer.invoke('mod-scanner:open-test-folder'),
+  getStockIndexStatus: (): Promise<unknown> =>
+    ipcRenderer.invoke('mod-scanner:get-stock-index-status'),
+  buildStockIndex: (): Promise<{ ok: boolean; message: string; status: unknown }> =>
+    ipcRenderer.invoke('mod-scanner:build-stock-index'),
+  listStagedMods: (): Promise<unknown[]> =>
+    ipcRenderer.invoke('mod-scanner:list-staged-mods'),
+  stageSafeMod: (targetPath: string): Promise<{ ok: boolean; message: string; staged: unknown[] }> =>
+    ipcRenderer.invoke('mod-scanner:stage-safe-mod', targetPath),
+  enableStagedMod: (id: string): Promise<{ ok: boolean; message: string; staged: unknown[] }> =>
+    ipcRenderer.invoke('mod-scanner:enable-staged-mod', id),
+  disableStagedMod: (id: string): Promise<{ ok: boolean; message: string; staged: unknown[] }> =>
+    ipcRenderer.invoke('mod-scanner:disable-staged-mod', id),
+  removeStagedMod: (id: string): Promise<{ ok: boolean; message: string; staged: unknown[] }> =>
+    ipcRenderer.invoke('mod-scanner:remove-staged-mod', id),
+  startTestSnapshot: (): Promise<{ ok: boolean; message: string; data?: { snapshotPath?: string } }> =>
+    ipcRenderer.invoke('mod-scanner:start-test-snapshot'),
+  checkLastLaunchResult: (cleanExitConfirmed?: boolean): Promise<unknown> =>
+    ipcRenderer.invoke('mod-scanner:check-last-launch', cleanExitConfirmed),
+  bisectDisableMods: (ids: string[]): Promise<{ ok: boolean; message: string; staged: unknown[] }> =>
+    ipcRenderer.invoke('mod-scanner:bisect-disable-mods', ids),
 };
 
 contextBridge.exposeInMainWorld('gorilla', gorillaApi);
