@@ -161,6 +161,9 @@ npm install
 | `npm run electron:build` | Build portable `Gorilla.exe` |
 | `npm run electron:installer` | Build NSIS installer `dist-installer\Gorilla-Setup.exe` |
 
+> [!NOTE]
+> **External Binaries for Packaging:** Fresh Git clones do not include compiled `.exe` or `.dll` files. Before running `npm run electron:build` or `npm run electron:installer`, place the required FFmpeg shared binaries into `build/bin/` (and `texconv.exe` / `GorillaOodleHelper.exe` as listed in [build/bin/README.md](build/bin/README.md)). `npm run build` and unit tests work without them.
+
 ---
 
 ## 📜 License, Disclaimer & Credits
