@@ -16,7 +16,7 @@
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Three.js](https://img.shields.io/badge/Three.js-0.187-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
 
-[Download v1.22.0 Installer](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0) • [Features](#-at-a-glance-features) • [Unlocker & Emulator](#-master-game-unlocker--local-server-emulator) • [Firewall Tasks](#-firewall-scheduled-tasks-gorilla_2k_block) • [Save Guard](#-full-save-guard-cas-universe--all-modes) • [Getting Started](#-getting-started--requirements) • [Troubleshooting](#-safety-rollback--troubleshooting)
+[Download v1.22.0 Installer](https://github.com/R4veZer0/Gorilla/releases/tag/v1.22.0) • [Wiki Documentation](https://github.com/R4veZer0/Gorilla/wiki) • [Roadmap](https://github.com/R4veZer0/Gorilla/wiki/Roadmap-and-Planned-Additions) • [Features](#-at-a-glance-features) • [Unlocker & Emulator](#-master-game-unlocker--local-server-emulator) • [Firewall Tasks](#-firewall-scheduled-tasks-gorilla_2k_block) • [Save Guard](#-full-save-guard-cas-universe--all-modes) • [Getting Started](#-getting-started--requirements) • [Troubleshooting](#-safety-rollback--troubleshooting)
 
 </div>
 
